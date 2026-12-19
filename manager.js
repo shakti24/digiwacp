@@ -238,6 +238,7 @@ module.exports = function create(ctx) {
 
 
 //Testing  
+  const os = require('os');
 function hostingerDiagnostics() {
     const output = [];
 
