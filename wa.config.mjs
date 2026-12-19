@@ -69,13 +69,17 @@ const config = {
   //   '--disable-dev-shm-usage'
   // ],
   chromiumArgs: [
+    '--single-process',
     '--no-sandbox',
     '--disable-setuid-sandbox',
     '--disable-dev-shm-usage',
-    // '--disable-gpu',
+    '--disable-gpu',
     '--disable-crash-reporter',
-    '--disable-breakpad'
-],
+    '--disable-breakpad',
+    '--disable-extensions',
+    '--disable-background-networking',
+    '--renderer-process-limit=1'
+  ],
 };
 //Testing End
 
