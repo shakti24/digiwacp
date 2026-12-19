@@ -266,15 +266,24 @@ module.exports = function create(ctx) {
 
 
   const chromeLibs = '/home/u152030782/domains/dgbp.online/hbuilds/current/nodejs/chrome-libs';
+
   const serverEnv = {
       ...env,
+
+      PATH: [
+          process.env.PATH,
+          path.dirname(process.execPath)
+      ].filter(Boolean).join(':'),
+
       LD_LIBRARY_PATH: [
           chromeLibs,
           env.LD_LIBRARY_PATH || ''
       ].filter(Boolean).join(':')
   };
 
-  pushLog('sys', 'Chrome library path: ' + serverEnv.LD_LIBRARY_PATH);
+  pushLog('sys', 'Node executable: ' + process.execPath);
+  pushLog('sys', 'PATH: ' + serverEnv.PATH);
+  pushLog('sys', 'LD_LIBRARY_PATH: ' + serverEnv.LD_LIBRARY_PATH);
 
   child = spawn(c.cmd, args, {
       cwd: c.workdir,
@@ -284,8 +293,11 @@ module.exports = function create(ctx) {
   });
 
 
+pushLog('sys', 'process.execPath = ' + process.execPath);
+pushLog('sys', 'process.cwd = ' + process.cwd());
+pushLog('sys', 'HOME = ' + process.env.HOME);
 
-
+        
         
         //child = spawn(c.cmd, args, { cwd: c.workdir, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
       }
