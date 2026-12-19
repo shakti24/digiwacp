@@ -267,19 +267,51 @@ module.exports = function create(ctx) {
       return { ok: false, error: 'Could not start the Server: ' + e.message };
     }
 
-      console.log('Spawn command:', c.cmd);
-      console.log('Spawn args:', args);
-      console.log('Spawn cwd:', c.workdir);
-      console.log('Spawn PID:', child?.pid);
-      console.log('Spawn killed:', child?.killed);
-      console.log('Spawn connected:', child?.connected);
+if (!child.pid) {
+  pushLog('sys', 'Child process has no PID. Check spawn error logs.');
+  return {
+      ok: false,
+      error: 'Unable to create child process. Check server logs.'
+  };
+}
+const envA = childEnv(c);
+console.log('Spawn command:', c.cmd);
+console.log('Spawn args:', args);
+console.log('Spawn cwd:', c.workdir);
+console.log('Spawn PID:', child?.pid);
+console.log('Spawn killed:', child?.killed);
+console.log('Spawn connected:', child?.connected);
 
-      const envA = childEnv(c);
 
-      console.log('PATH:', envA.PATH);
-      console.log('NODE_ENV:', envA.NODE_ENV);
 
-    const thisChild = child;
+console.log('PATH:', envA.PATH);
+console.log('NODE_ENV:', envA.NODE_ENV);
+
+
+    
+const thisChild = child;
+child.on('error', (err) => {
+    console.error('SPAWN ERROR:', {
+        message: err.message,
+        code: err.code,
+        errno: err.errno,
+        syscall: err.syscall,
+        path: err.path
+    });
+
+    state.lastError = err.message;
+    pushLog('sys', 'spawn error: ' + err.message);
+});
+
+console.log('Node executable:', process.execPath);
+console.log('Node version:', process.version);
+console.log('Working directory:', process.cwd());
+
+console.log('npx exists:', fs.existsSync('/usr/bin/npx'));
+console.log('npm exists:', fs.existsSync('/usr/bin/npm'));
+
+
+    // const thisChild = child;
     Object.assign(state, { managed: true, pid: child.pid, startedAt: new Date().toISOString(), lastError: null, qr: null, phase: 'starting' });
     lastRawQr = null;
     lastErrLines = [];
@@ -288,7 +320,7 @@ module.exports = function create(ctx) {
     activity.add('process_start', `Server started (session "${c.sessionId}", pid ${child.pid})`, { by });
     pushLog('sys', `--- starting: ${c.cmd} ${args.join(' ')}   (work folder: ${c.workdir})`);
 
-    child.on('error', (err) => { state.lastError = err.message; pushLog('sys', 'spawn error: ' + err.message); });
+    // child.on('error', (err) => { state.lastError = err.message; pushLog('sys', 'spawn error: ' + err.message); });
     child.on('exit', (code, signal) => {
       if (child !== thisChild) return;
       const expected = stoppingByUser;
