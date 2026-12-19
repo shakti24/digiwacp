@@ -236,6 +236,75 @@ module.exports = function create(ctx) {
 
   const winQuote = (a) => (/[\s&|<>^()"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
 
+
+//Testing  
+function hostingerDiagnostics() {
+    const output = [];
+
+    output.push('===== HOSTINGER DIAGNOSTICS =====');
+
+    // System memory
+    output.push('Free RAM: ' +
+        Math.round(os.freemem() / 1024 / 1024) + ' MB');
+
+    output.push('Total RAM: ' +
+        Math.round(os.totalmem() / 1024 / 1024) + ' MB');
+
+    // Visible processes
+    try {
+        const pids = fs.readdirSync('/proc')
+            .filter(p => /^\d+$/.test(p));
+
+        let chrome = 0;
+        let node = 0;
+
+        for (const pid of pids) {
+            try {
+                const cmd = fs.readFileSync(
+                    `/proc/${pid}/cmdline`, 'utf8'
+                ).replace(/\0/g, ' ');
+
+                if (/chrome|chromium/i.test(cmd)) chrome++;
+                if (/node/i.test(cmd)) node++;
+            } catch {}
+        }
+
+        output.push('Visible processes: ' + pids.length);
+        output.push('Chrome processes: ' + chrome);
+        output.push('Node processes: ' + node);
+
+    } catch (e) {
+        output.push('Process check: ' + e.message);
+    }
+
+    // Process limits
+    try {
+        output.push('PROCESS LIMITS:\n' +
+            fs.readFileSync('/proc/self/limits', 'utf8'));
+    } catch (e) {
+        output.push('Limits unavailable: ' + e.message);
+    }
+
+    // Cgroup memory information
+    for (const file of [
+        '/sys/fs/cgroup/memory.max',
+        '/sys/fs/cgroup/memory.current',
+        '/sys/fs/cgroup/pids.max',
+        '/sys/fs/cgroup/pids.current'
+    ]) {
+        try {
+            output.push(file + ': ' +
+                fs.readFileSync(file, 'utf8').trim());
+        } catch {}
+    }
+
+    output.push('===== END DIAGNOSTICS =====');
+
+    return output.join('\n');
+}
+
+//Testing End
+  
   async function start(by = 'system') {
     
     if (child) return { ok: false, error: `The Server is already running (pid ${child.pid}).` };
@@ -254,7 +323,9 @@ module.exports = function create(ctx) {
     const args = [...c.cmdArgs, '--config', CONFIG_FILE];
     // const args = [...c.cmdArgs, '--config', CONFIG_FILE, '--use-chrome'];
     const env = childEnv(c);
-
+    
+pushLog('sys', hostingerDiagnostics());//Testing
+    
     stoppingByUser = false;
     try {
       if (process.platform === 'win32') {
