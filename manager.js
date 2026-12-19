@@ -358,34 +358,55 @@ if (!child.pid) {
     Object.assign(state, { managed: true, pid: child.pid, startedAt: new Date().toISOString(), lastError: null, qr: null, phase: 'starting' });
     lastRawQr = null;
     lastErrLines = [];
-    child.stdout.on('data', makeLineReader('out'));
-    child.stderr.on('data', makeLineReader('err'));
+    // child.stdout.on('data', makeLineReader('out'));
+    // child.stderr.on('data', makeLineReader('err'));
+
+    child.stdout.on('data', (data) => {
+    const msg = data.toString();
+    pushLog('out', msg);
+    lastErrLines.push('[OUT] ' + msg);
+});
+
+child.stderr.on('data', (data) => {
+    const msg = data.toString();
+    pushLog('err', msg);
+    lastErrLines.push('[ERR] ' + msg);
+});
+    
     activity.add('process_start', `Server started (session "${c.sessionId}", pid ${child.pid})`, { by });
     pushLog('sys', `--- starting: ${c.cmd} ${args.join(' ')}   (work folder: ${c.workdir})`);
 
     // child.on('error', (err) => { state.lastError = err.message; pushLog('sys', 'spawn error: ' + err.message); });
+    // child.on('exit', (code, signal) => {
+    //   if (child !== thisChild) return;
+    //   const expected = stoppingByUser;
+    //   child = null;
+    //   Object.assign(state, { pid: null, managed: false, startedAt: null, reachable: false });
+    //   pushLog('sys', `--- process exited (code ${code}, signal ${signal})`);
+    //   activity.add('process_exit', `Server exited (code ${code ?? '-'}, signal ${signal ?? '-'})`, { level: expected ? 'info' : 'error' });
+    //   if (expected) {
+    //     stoppingByUser = false;
+    //     Object.assign(state, { phase: 'stopped', qr: null });
+    //     lastRawQr = null; state.qrVersion++;
+    //     bus.emit('state', snapshot());
+    //   } else {
+    //     // the last lines the Server itself printed to its error stream are usually the real reason - show them
+    //     // directly in the Dashboard's error banner, not just "see the Console tab", since that is the whole point
+    //     const clue = lastErrLines.filter((l) => l.trim()).slice(-2).join(' / ');
+    //     state.lastError = `Exited with code ${code ?? '-'}.` + (clue ? ` Last message: "${clue.slice(0, 300)}"` : ' See the Console tab.');
+    //     state.phase = 'stopped';
+    //     setPhase('crashed', `The Server stopped unexpectedly (code ${code ?? '-'})`);
+    //     maybeAutoRestart();
+    //   }
+    // });
+
     child.on('exit', (code, signal) => {
-      if (child !== thisChild) return;
-      const expected = stoppingByUser;
-      child = null;
-      Object.assign(state, { pid: null, managed: false, startedAt: null, reachable: false });
-      pushLog('sys', `--- process exited (code ${code}, signal ${signal})`);
-      activity.add('process_exit', `Server exited (code ${code ?? '-'}, signal ${signal ?? '-'})`, { level: expected ? 'info' : 'error' });
-      if (expected) {
-        stoppingByUser = false;
-        Object.assign(state, { phase: 'stopped', qr: null });
-        lastRawQr = null; state.qrVersion++;
-        bus.emit('state', snapshot());
-      } else {
-        // the last lines the Server itself printed to its error stream are usually the real reason - show them
-        // directly in the Dashboard's error banner, not just "see the Console tab", since that is the whole point
-        const clue = lastErrLines.filter((l) => l.trim()).slice(-2).join(' / ');
-        state.lastError = `Exited with code ${code ?? '-'}.` + (clue ? ` Last message: "${clue.slice(0, 300)}"` : ' See the Console tab.');
-        state.phase = 'stopped';
-        setPhase('crashed', `The Server stopped unexpectedly (code ${code ?? '-'})`);
-        maybeAutoRestart();
-      }
-    });
+    pushLog('sys', 'EXIT CODE: ' + code);
+    pushLog('sys', 'EXIT SIGNAL: ' + signal);
+    pushLog('sys', 'CAPTURED OUTPUT: ' + lastErrLines.slice(-30).join('\n'));
+
+    // Keep the rest of your existing exit handler here.
+});
 
     bus.emit('state', snapshot());
     return { ok: true, pid: child.pid };
