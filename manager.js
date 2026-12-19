@@ -234,108 +234,6 @@ module.exports = function create(ctx) {
   }
 
 
-  /* Test */
-
-
-function nodeDiagnostics() {
-    const path = require('path');
-    const fs = require('fs');
-
-    const nodePath = process.execPath;
-    const nodeDir = path.dirname(nodePath);
-
-    const checks = [
-        nodePath,
-        path.join(nodeDir, 'node'),
-        path.join(nodeDir, 'npm'),
-        path.join(nodeDir, 'npx'),
-        path.join(process.cwd(), 'node_modules/.bin/npx'),
-        path.join(process.cwd(), 'node_modules/@open-wa/wa-automate/package.json'),
-        path.join(process.cwd(), 'node_modules/@open-wa/wa-automate/bin'),
-    ];
-
-    let output = [
-        '========== NODE DIAGNOSTICS ==========',
-        'Node executable: ' + nodePath,
-        'Node version: ' + process.version,
-        'Node directory: ' + nodeDir,
-        'Application directory: ' + process.cwd(),
-        'PATH: ' + process.env.PATH,
-        '======================================'
-    ];
-
-    for (const p of checks) {
-        try {
-            const stat = fs.statSync(p);
-            output.push(
-                `${p} => EXISTS (${stat.isDirectory() ? 'DIRECTORY' : 'FILE'})`
-            );
-        } catch {
-            output.push(`${p} => MISSING`);
-        }
-    }
-
-    return output.join('\n');
-}
-function diagnoseExecutables() {
-  const { execFileSync } = require('child_process');
-
-  const checks = [
-      'node',
-      'npm',
-      'npx',
-      'bash',
-      'sh'
-  ];
-
-  const results = [];
-
-  results.push('===== EXECUTABLE DIAGNOSTICS =====');
-  results.push('Platform: ' + process.platform);
-  results.push('Node version: ' + process.version);
-  results.push('Node executable: ' + process.execPath);
-  results.push('Working directory: ' + process.cwd());
-  results.push('PATH: ' + process.env.PATH);
-
-  for (const cmd of checks) {
-      try {
-          const result = execFileSync('which', [cmd], {
-              encoding: 'utf8',
-              timeout: 3000,
-              env: process.env
-          }).trim();
-
-          results.push(`${cmd}: ${result || 'NOT FOUND'}`);
-      } catch (e) {
-          results.push(`${cmd}: NOT FOUND (${e.code || e.message})`);
-      }
-  }
-
-  results.push('===== END DIAGNOSTICS =====');
-
-
-
-  const paths = [
-      'node_modules/.bin/npx',
-      'node_modules/.bin/open-wa',
-      'node_modules/@open-wa/wa-automate',
-      '/usr/bin/npx',
-      '/usr/local/bin/npx'
-  ];
-  
-  for (const p of paths) {
-      const full = require('path').resolve(process.cwd(), p);
-  
-      results.push(
-          `${full}: ${fs.existsSync(full) ? 'EXISTS' : 'MISSING'}`
-      );
-  }
-
-  return results.join('\n');
-}
-
-  /* Test End */
-
   const winQuote = (a) => (/[\s&|<>^()"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
 
   async function start(by = 'system') {
@@ -370,7 +268,25 @@ function diagnoseExecutables() {
           cwd: c.workdir, env, windowsHide: true, windowsVerbatimArguments: true, stdio: ['ignore', 'pipe', 'pipe'],
         });
       } else {
-        child = spawn(c.cmd, args, { cwd: c.workdir, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const serverEnv = {
+    ...env,
+    PATH: [
+        process.env.PATH,
+        path.dirname(process.execPath),
+        path.join(process.env.HOME || '', '.local/bin'),
+        path.join(process.env.HOME || '', 'bin')
+    ].filter(Boolean).join(':')
+};
+
+pushLog('sys', 'Linux PATH: ' + serverEnv.PATH);
+
+child = spawn(c.cmd, args, {
+    cwd: c.workdir,
+    env: serverEnv,
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe']
+});
+        //child = spawn(c.cmd, args, { cwd: c.workdir, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
       }
     } catch (e) {
       child = null;
@@ -387,45 +303,45 @@ if (!child.pid) {
 
     /** Testing **/
 // const envA = childEnv(c);
-console.log('Spawn command:', c.cmd);
-console.log('Spawn args:', args);
-console.log('Spawn cwd:', c.workdir);
-console.log('Spawn PID:', child?.pid);
-console.log('Spawn killed:', child?.killed);
-console.log('Spawn connected:', child?.connected);
+// console.log('Spawn command:', c.cmd);
+// console.log('Spawn args:', args);
+// console.log('Spawn cwd:', c.workdir);
+// console.log('Spawn PID:', child?.pid);
+// console.log('Spawn killed:', child?.killed);
+// console.log('Spawn connected:', child?.connected);
 
 
 
-console.log('PATH:', envA.PATH);
-console.log('NODE_ENV:', envA.NODE_ENV);
+// console.log('PATH:', envA.PATH);
+// console.log('NODE_ENV:', envA.NODE_ENV);
 
 
     
-const thisChild = child;
-child.on('error', (err) => {
-    console.error('SPAWN ERROR:', {
-        message: err.message,
-        code: err.code,
-        errno: err.errno,
-        syscall: err.syscall,
-        path: err.path
-    });
+// const thisChild = child;
+// child.on('error', (err) => {
+//     console.error('SPAWN ERROR:', {
+//         message: err.message,
+//         code: err.code,
+//         errno: err.errno,
+//         syscall: err.syscall,
+//         path: err.path
+//     });
 
-    state.lastError = err.message;
-    pushLog('sys', 'spawn error: ' + err.message);
-});
+//     state.lastError = err.message;
+//     pushLog('sys', 'spawn error: ' + err.message);
+// });
 
-console.log('Node executable:', process.execPath);
-console.log('Node version:', process.version);
-console.log('Working directory:', process.cwd());
+// console.log('Node executable:', process.execPath);
+// console.log('Node version:', process.version);
+// console.log('Working directory:', process.cwd());
 
-console.log('npx exists:', fs.existsSync('/usr/bin/npx'));
-console.log('npm exists:', fs.existsSync('/usr/bin/npm'));
+// console.log('npx exists:', fs.existsSync('/usr/bin/npx'));
+// console.log('npm exists:', fs.existsSync('/usr/bin/npm'));
 
     
 /** Testing End **/
 
-    // const thisChild = child;
+    const thisChild = child;
     Object.assign(state, { managed: true, pid: child.pid, startedAt: new Date().toISOString(), lastError: null, qr: null, phase: 'starting' });
     lastRawQr = null;
     lastErrLines = [];
