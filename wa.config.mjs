@@ -50,11 +50,26 @@ const wh = pick('WEBHOOK_HOST', 'webhook.host', '127.0.0.1');
 const webhookHost = ['0.0.0.0', '::', '*', ''].includes(wh) ? '127.0.0.1' : wh;
 const webhookUrl = pick('WEBHOOK_URL', 'x', '') || `http://${webhookHost}:${pick('WEBHOOK_PORT', 'webhook.port', '3001')}/webhook`;
 
+const config1 = {
+  sessionId: pick('OPENWA_SESSION_ID', 'server.sessionId', 'main'),
+  host: pick('OPENWA_BIND_HOST', 'server.bindHost', '127.0.0.1'),
+  port,
+  apiKey,
+};
+
 const config = {
   sessionId: pick('OPENWA_SESSION_ID', 'server.sessionId', 'main'),
   host: pick('OPENWA_BIND_HOST', 'server.bindHost', '127.0.0.1'),
   port,
   apiKey,
+
+  // Hostinger Chrome compatibility
+  chromiumArgs: [
+    '--no-sandbox',
+    '--disable-setuid-sandbox',
+    '--disable-dev-shm-usage',
+    '--disable-gpu'
+  ],
 };
 
 // OpenWA's own built-in dashboard (optional, off by default - the DigiCN WACP Dashboard replaces it)
