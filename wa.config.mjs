@@ -56,21 +56,20 @@ const config1 = {
   port,
   apiKey,
 };
-
+//Testing
 const config = {
   sessionId: pick('OPENWA_SESSION_ID', 'server.sessionId', 'main'),
   host: pick('OPENWA_BIND_HOST', 'server.bindHost', '127.0.0.1'),
   port,
   apiKey,
 
-  // Hostinger Chrome compatibility
   chromiumArgs: [
     '--no-sandbox',
     '--disable-setuid-sandbox',
-    '--disable-dev-shm-usage',
-    '--disable-gpu'
+    '--disable-dev-shm-usage'
   ],
 };
+//Testing End
 
 // OpenWA's own built-in dashboard (optional, off by default - the DigiCN WACP Dashboard replaces it)
 if (flag('OPENWA_DASHBOARD', 'server.builtinDashboard', 'false')) {
