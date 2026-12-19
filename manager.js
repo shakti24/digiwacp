@@ -237,18 +237,13 @@ module.exports = function create(ctx) {
   const winQuote = (a) => (/[\s&|<>^()"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
 
   async function start(by = 'system') {
-    pushLog('sys', nodeDiagnostics());
+    
     if (child) return { ok: false, error: `The Server is already running (pid ${child.pid}).` };
     const setup = ctx.setupStatus();
     if (!setup.ready) return { ok: false, error: 'Setup needed: ' + setup.missing.map((m) => m.label).join(', ') + '. Open the Settings tab.', needsSetup: true };
     if (!fs.existsSync(CONFIG_FILE)) return { ok: false, error: 'wa.config.mjs is missing from the project folder.' };
 
     const c = cfg();
-
-    const envA = childEnv(c);//Test
-    pushLog('sys', diagnoseExecutables());
-    pushLog('sys', nodeDiagnostics());
-
     
     try {
       await fetchT(c.baseUrl + '/health', 1500);
