@@ -274,10 +274,10 @@ module.exports = function create(ctx) {
       console.log('Spawn killed:', child?.killed);
       console.log('Spawn connected:', child?.connected);
 
-      const env = childEnv(c);
+      const envA = childEnv(c);
 
-      console.log('PATH:', env.PATH);
-      console.log('NODE_ENV:', env.NODE_ENV);
+      console.log('PATH:', envA.PATH);
+      console.log('NODE_ENV:', envA.NODE_ENV);
 
     const thisChild = child;
     Object.assign(state, { managed: true, pid: child.pid, startedAt: new Date().toISOString(), lastError: null, qr: null, phase: 'starting' });
