@@ -89,8 +89,9 @@ const safeEqual = (a, b) =>
 // const crypto = require('crypto');
 
 function encrypt(plainText) {
-  const secret = config.get('PANEL_SECRET');
   if (!plainText) return '';
+  // const secret = process.env.PANEL_SECRET;
+  const secret = config.get('PANEL_SECRET');
   if (!secret) throw new Error('PANEL_SECRET is missing-1');
 
   const iv = crypto.randomBytes(16);
@@ -102,8 +103,8 @@ function encrypt(plainText) {
     cipher.final()
   ]);
 
-  console.log(`${iv.toString('hex')}:${encrypted.toString('hex')}`);
-  console.log("================");
+  // console.log(`${iv.toString('hex')}:${encrypted.toString('hex')}`);
+  // console.log("================");
   return `${iv.toString('hex')}:${encrypted.toString('hex')}`;
 }
 
@@ -126,7 +127,7 @@ function decrypt(encryptedText) {
 }
 
 function authorized(req) {
-encrypt('@Dadmin123');
+// encrypt('@Dadmin123');
   const rawPassword = config.get('PANEL_PASSWORD'); // read per request: a changed password applies immediately
   if (!rawPassword) return true;
 
