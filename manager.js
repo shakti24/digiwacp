@@ -297,10 +297,6 @@ function diagnoseExecutables() {
   const winQuote = (a) => (/[\s&|<>^()"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
 
   async function start(by = 'system') {
-
-    const envA = childEnv(c);//Test
-    pushLog('sys', diagnoseExecutables());
-
     
     if (child) return { ok: false, error: `The Server is already running (pid ${child.pid}).` };
     const setup = ctx.setupStatus();
@@ -308,6 +304,11 @@ function diagnoseExecutables() {
     if (!fs.existsSync(CONFIG_FILE)) return { ok: false, error: 'wa.config.mjs is missing from the project folder.' };
 
     const c = cfg();
+
+    const envA = childEnv(c);//Test
+    pushLog('sys', diagnoseExecutables());
+
+    
     try {
       await fetchT(c.baseUrl + '/health', 1500);
       return { ok: false, error: `Something is already answering at ${c.baseUrl}/health (started outside the Dashboard). Stop it first, or just use it.` };
