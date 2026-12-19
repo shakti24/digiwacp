@@ -235,6 +235,37 @@ module.exports = function create(ctx) {
 
 
   /* Test */
+
+
+function nodeDiagnostics() {
+    const nodePath = process.execPath;
+
+    const locations = [
+        nodePath,
+        path.dirname(nodePath) + '/node',
+        path.dirname(nodePath) + '/npm',
+        path.dirname(nodePath) + '/npx',
+        path.dirname(nodePath) + '/node_modules/npm/bin/npx-cli.js',
+    ];
+
+    const logs = [
+        '===== NODE RUNTIME =====',
+        'process.execPath: ' + nodePath,
+        'process.version: ' + process.version,
+        'process.cwd(): ' + process.cwd(),
+        'process.env.PATH: ' + process.env.PATH,
+    ];
+
+    for (const p of locations) {
+        try {
+            logs.push(`${p} => ${fs.existsSync(p) ? 'EXISTS' : 'MISSING'}`);
+        } catch (e) {
+            logs.push(`${p} => ERROR: ${e.message}`);
+        }
+    }
+
+    return logs.join('\n');
+}
 function diagnoseExecutables() {
   const { execFileSync } = require('child_process');
 
@@ -297,7 +328,7 @@ function diagnoseExecutables() {
   const winQuote = (a) => (/[\s&|<>^()"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
 
   async function start(by = 'system') {
-    
+    pushLog('sys', nodeDiagnostics());
     if (child) return { ok: false, error: `The Server is already running (pid ${child.pid}).` };
     const setup = ctx.setupStatus();
     if (!setup.ready) return { ok: false, error: 'Setup needed: ' + setup.missing.map((m) => m.label).join(', ') + '. Open the Settings tab.', needsSetup: true };
