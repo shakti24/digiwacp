@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "businesses": [
+    {
+      "id": "default",
+      "name": "Default business"
+    }
+  ],
+  "numbers": [
+    {
+      "id": "main",
+      "businessId": "default",
+      "label": "Main Number",
+      "apiKeys": [
+        {
+          "id": "d899420e-300a-45e2-bbc2-69e92a0802a7",
+          "label": "ClientApp",
+          "hash": "8f3dda20a1ad213d52de1af13a7b27d502b816ad2bbfc3a54b609d0ec0eb99d6",
+          "createdAt": "2026-12-12T12:46:33.705Z",
+          "lastUsedAt": "2026-12-12T14:14:05.721Z"
+        },
+        {
+          "id": "012cbdf6-d9f3-4e61-bf81-5e382664eddd",
+          "label": "ACC",
+          "hash": "c31eed096f8d244ffcaad671dadb6694fc52fc8520f9918fd8b8a96ff4f8ca86",
+          "createdAt": "2026-12-13T11:06:50.582Z",
+          "lastUsedAt": "2026-12-13T15:11:48.821Z"
+        },
+        {
+          "id": "b2431e2d-78f3-4fcc-a106-c2eb1180d1d1",
+          "label": "ClientCRM",
+          "hash": "6ee2bddbe79de08458fc9ba89c71ce264b5e3ea6a80ec746d371cc2160cdc9e4",
+          "createdAt": "2026-12-13T12:04:11.259Z",
+          "lastUsedAt": "2026-12-14T07:02:56.985Z"
+        }
+      ],
+      "outbound": [
+        {
+          "id": "3ae2dbfb-39ee-4c72-900c-769c1b4a6789",
+          "url": "http://127.0.0.1/wacp/clientcrm/webhook.php?c=4b9e2a1f8c7d6e5a3b2c1d0e9f8a7b6c",
+          "label": "ClientCRM",
+          "events": [
+            "message.received",
+            "ack.changed",
+            "media.ready"
+          ],
+          "secret": "0700b2b5d73051c5391e03579467b6e07feb66a2f5dc75f3",
+          "enabled": true,
+          "createdAt": "2026-12-13T12:01:57.081Z",
+          "lastStatus": "ok",
+          "lastAt": "2026-12-14T07:03:26.290Z"
+        },
+        {
+          "id": "433abdcd-0790-4ab5-97d0-5a182830b4a1",
+          "url": "http://127.0.0.1/wacp/clientwacp/webhook.php?c=1d260508546dfa12e5816f9118c95828",
+          "label": "ClientWACP",
+          "events": [
+            "message.received",
+            "ack.changed",
+            "media.ready"
+          ],
+          "secret": "1c7cd3249410b386597a065a25ac59c3dda57f74d1e6e938",
+          "enabled": true,
+          "createdAt": "2026-12-13T15:11:01.843Z",
+          "lastStatus": "ok",
+          "lastAt": "2026-12-14T07:03:26.313Z"
+        }
+      ],
+      "licenseKey": "",
+      "clientAccess": {
+        "key": "client_ca341f712a7fd2f5ec08d07993aa243ffc864c20b9b6665d",
+        "appLog": false,
+        "systemLog": false,
+        "createdAt": "2026-12-14T07:45:27.318Z"
+      }
+    }
+  ]
+}

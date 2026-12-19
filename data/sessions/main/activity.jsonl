@@ -1,0 +1,429 @@
+{"id":"mxiks71sl8tsu","ts":"2026-12-11T05:58:46.192Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxiks71v1a1ky","ts":"2026-12-11T05:58:46.195Z","level":"info","type":"settings_changed","message":"First run: created config.json; generated keys: OPENWA_API_KEY, WEBHOOK_SECRET","by":"setup"}
+{"id":"mxiks71yqwaiq","ts":"2026-12-11T05:58:46.198Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxiks73d2wvq0","ts":"2026-12-11T05:58:46.249Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 17768)","by":"autostart"}
+{"id":"mxikt8pxb8cs9","ts":"2026-12-11T05:59:35.013Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxiktcfg66ekj","ts":"2026-12-11T05:59:39.820Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxiktf60rallk","ts":"2026-12-11T05:59:43.368Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxikvryr9a8o6","ts":"2026-12-11T06:01:33.267Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxikvsnp9qc14","ts":"2026-12-11T06:01:34.165Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxillk79uxhug","ts":"2026-12-11T06:21:36.261Z","level":"info","type":"action","message":"API key \"API key\" created","by":"127.0.0.1"}
+{"id":"mxillnyxn061x","ts":"2026-12-11T06:21:41.145Z","level":"info","type":"action","message":"API key revoked","by":"127.0.0.1"}
+{"id":"mxillvdgh3qzy","ts":"2026-12-11T06:21:50.740Z","level":"info","type":"action","message":"API key \"Client Page\" created","by":"127.0.0.1"}
+{"id":"mxilng6i8k4q3","ts":"2026-12-11T06:23:04.362Z","level":"info","type":"action","message":"Outbound webhook added: ClientWH","by":"127.0.0.1"}
+{"id":"mxinib6kqfq9c","ts":"2026-12-11T07:15:03.836Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"127.0.0.1"}
+{"id":"mxinlkdiai0pi","ts":"2026-12-11T07:17:35.718Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"127.0.0.1"}
+{"id":"mxinm0set2nlh","ts":"2026-12-11T07:17:56.990Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxinm14jofjtp","ts":"2026-12-11T07:17:57.427Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxinmadany266","ts":"2026-12-11T07:18:09.406Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 6888)","by":"127.0.0.1"}
+{"id":"mxinmhk1588iv","ts":"2026-12-11T07:18:18.721Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxinmp2zgm7o7","ts":"2026-12-11T07:18:28.475Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxinna6hie3bz","ts":"2026-12-11T07:18:55.817Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxinnb5602j92","ts":"2026-12-11T07:18:57.066Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxino5hvfmm2f","ts":"2026-12-11T07:19:36.403Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): Starting a chat with a new number requires an applied restricted or premium license.","by":"127.0.0.1"}
+{"id":"mxinol4p8eqe8","ts":"2026-12-11T07:19:56.665Z","level":"error","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxinol4r9i0ls","ts":"2026-12-11T07:19:56.667Z","level":"error","type":"process_crashed","message":"The Server stopped unexpectedly (code 1)"}
+{"id":"mxinol4s1d09z","ts":"2026-12-11T07:19:56.668Z","level":"warn","type":"auto_restart","message":"Auto-restart #1 in 3s"}
+{"id":"mxioahn6xi93s","ts":"2026-12-11T07:36:58.578Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxioahnbs3ahx","ts":"2026-12-11T07:36:58.583Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxioahotx7huw","ts":"2026-12-11T07:36:58.637Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 9160)","by":"autostart"}
+{"id":"mxioaobxaioz4","ts":"2026-12-11T07:37:07.245Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxioav8jkkham","ts":"2026-12-11T07:37:16.195Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxioaw60djsgj","ts":"2026-12-11T07:37:17.400Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxioawhjly63r","ts":"2026-12-11T07:37:17.815Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxioawjdsd2vl","ts":"2026-12-11T07:37:17.881Z","level":"warn","type":"session_reset","message":"Login files removed (main.data.json) - next start needs a QR scan","by":"127.0.0.1"}
+{"id":"mxioawjqb3x9n","ts":"2026-12-11T07:37:17.894Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 8124)","by":"127.0.0.1"}
+{"id":"mxiob2cn3sh69","ts":"2026-12-11T07:37:25.415Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxiob6agm8jba","ts":"2026-12-11T07:37:30.520Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxiob8wzpxbtw","ts":"2026-12-11T07:37:33.923Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxioctxwrdxgt","ts":"2026-12-11T07:38:47.828Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxiocufomi4m9","ts":"2026-12-11T07:38:48.468Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxiofwpd1vqro","ts":"2026-12-11T07:41:11.377Z","level":"info","type":"action","message":"Chat history cleared","by":"127.0.0.1"}
+{"id":"mxioh4h900pm3","ts":"2026-12-11T07:42:08.109Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"127.0.0.1"}
+{"id":"mxioipfl1l6qp","ts":"2026-12-11T07:43:21.921Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"127.0.0.1"}
+{"id":"mxiok37o2v8bn","ts":"2026-12-11T07:44:26.436Z","level":"info","type":"settings_changed","message":"Settings changed: WEBHOOK_EVENTS","by":"127.0.0.1"}
+{"id":"mxiok62d5nqa4","ts":"2026-12-11T07:44:30.133Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxiok6funb11i","ts":"2026-12-11T07:44:30.618Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxiok6hsl11xd","ts":"2026-12-11T07:44:30.688Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 8420)","by":"127.0.0.1"}
+{"id":"mxiokdjtad3a1","ts":"2026-12-11T07:44:39.833Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxiokp1qebpk1","ts":"2026-12-11T07:44:54.734Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxiokq89avspe","ts":"2026-12-11T07:44:56.265Z","level":"info","type":"action","message":"Chat with 918527126564 cleared (2 messages)","by":"127.0.0.1"}
+{"id":"mxiolb5pqhaum","ts":"2026-12-11T07:45:23.389Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxiolbsae0c66","ts":"2026-12-11T07:45:24.202Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxiolqexbqwi8","ts":"2026-12-11T07:45:43.161Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): Starting a chat with a new number requires an applied restricted or premium license.","by":"127.0.0.1"}
+{"id":"mxiolus7qs90z","ts":"2026-12-11T07:45:48.823Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): Starting a chat with a new number requires an applied restricted or premium license.","by":"127.0.0.1"}
+{"id":"mxiom9p3dvc91","ts":"2026-12-11T07:46:08.151Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxiome6nva8xq","ts":"2026-12-11T07:46:13.967Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"127.0.0.1"}
+{"id":"mxionq0dvysn4","ts":"2026-12-11T07:47:15.949Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxioodq2zqbf6","ts":"2026-12-11T07:47:46.682Z","level":"info","type":"send","message":"Sent picture to 918527126564@c.us","by":"127.0.0.1"}
+{"id":"mxioqtcw566nr","ts":"2026-12-11T07:49:40.256Z","level":"info","type":"action","message":"Chat history cleared","by":"127.0.0.1"}
+{"id":"mxior4qiwgiez","ts":"2026-12-11T07:49:55.002Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"127.0.0.1"}
+{"id":"mxior96a2ccxf","ts":"2026-12-11T07:50:00.754Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"127.0.0.1"}
+{"id":"mxioruitbmv3r","ts":"2026-12-11T07:50:28.421Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"127.0.0.1"}
+{"id":"mxiorvpl3986v","ts":"2026-12-11T07:50:29.961Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"127.0.0.1"}
+{"id":"mxiory0v1kiob","ts":"2026-12-11T07:50:32.959Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxios7yndao78","ts":"2026-12-11T07:50:45.839Z","level":"info","type":"action","message":"Chat history cleared","by":"127.0.0.1"}
+{"id":"mxiosghhca6xy","ts":"2026-12-11T07:50:56.885Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"127.0.0.1"}
+{"id":"mxiot5tya1p0u","ts":"2026-12-11T07:51:29.734Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxiwt763szqy3","ts":"2026-12-11T11:35:28.395Z","level":"error","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxiwt767348gl","ts":"2026-12-11T11:35:28.399Z","level":"error","type":"process_crashed","message":"The Server stopped unexpectedly (code 1)"}
+{"id":"mxiwt76aee5sm","ts":"2026-12-11T11:35:28.402Z","level":"warn","type":"auto_restart","message":"Auto-restart #1 in 3s"}
+{"id":"mxiwt8hhd1fxr","ts":"2026-12-11T11:35:30.101Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxiwt8hmpf1u0","ts":"2026-12-11T11:35:30.106Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxiwt8iupg6nm","ts":"2026-12-11T11:35:30.150Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 11420)","by":"autostart"}
+{"id":"mxiwtniy44e8l","ts":"2026-12-11T11:35:49.594Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxiwtvspoba5d","ts":"2026-12-11T11:36:00.313Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxiwukxio3an8","ts":"2026-12-11T11:36:32.886Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxiwulr6n2vuv","ts":"2026-12-11T11:36:33.954Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxiwv2vmwx1i5","ts":"2026-12-11T11:36:56.146Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): Starting a chat with a new number requires an applied restricted or premium license.","by":"127.0.0.1"}
+{"id":"mxiwvdhjnbowg","ts":"2026-12-11T11:37:09.895Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxiwvft2za50n","ts":"2026-12-11T11:37:12.902Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"127.0.0.1"}
+{"id":"mxix0lyaydk6c","ts":"2026-12-11T11:41:14.146Z","level":"info","type":"session_event","message":"Server reported: State: READY → AUTHENTICATING"}
+{"id":"mxix0lyh5frp2","ts":"2026-12-11T11:41:14.153Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → STARTING"}
+{"id":"mxix0nee533rt","ts":"2026-12-11T11:41:16.022Z","level":"warn","type":"session_lost","message":"Connection to WhatsApp lost while the Server is still running"}
+{"id":"mxix0uojhgffs","ts":"2026-12-11T11:41:25.459Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxix1w872kxn9","ts":"2026-12-11T11:42:14.119Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxix1whp9qn6h","ts":"2026-12-11T11:42:14.461Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxix45176ktam","ts":"2026-12-11T11:43:58.843Z","level":"info","type":"action","message":"Outbound webhook added: ClientWACP","by":"127.0.0.1"}
+{"id":"mxix9jw6pdr51","ts":"2026-12-11T11:48:11.382Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"api:Client Page"}
+{"id":"mxixbaljau9db","ts":"2026-12-11T11:49:32.647Z","level":"error","type":"send","message":"Failed message to 919891404817@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"api:Client Page"}
+{"id":"mxixdbvmjgkum","ts":"2026-12-11T11:51:07.618Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"127.0.0.1"}
+{"id":"mxixebwhaechn","ts":"2026-12-11T11:51:54.305Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxixec8qhn66c","ts":"2026-12-11T11:51:54.746Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxixecakytw1y","ts":"2026-12-11T11:51:54.812Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 20928)","by":"127.0.0.1"}
+{"id":"mxixeif2c3xjp","ts":"2026-12-11T11:52:02.750Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxixeq4svrej6","ts":"2026-12-11T11:52:12.748Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxixes1zw50yf","ts":"2026-12-11T11:52:15.239Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxixhptwcvbhf","ts":"2026-12-11T11:54:32.324Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxixhr92pviq6","ts":"2026-12-11T11:54:34.166Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxixjlzj8dqls","ts":"2026-12-11T11:56:00.655Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:Client Page"}
+{"id":"mxixjxsmsb1fr","ts":"2026-12-11T11:56:15.958Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxixkg9lfqgnt","ts":"2026-12-11T11:56:39.897Z","level":"error","type":"send","message":"Failed message to 919891404817@c.us: The Server returned an error (HTTP 500): Starting a chat with a new number requires an applied restricted or premium license.","by":"127.0.0.1"}
+{"id":"mxixkx8oxx94m","ts":"2026-12-11T11:57:01.896Z","level":"info","type":"message_in","message":"Message received from 919891404817@c.us"}
+{"id":"mxixl8x3m9ybg","ts":"2026-12-11T11:57:17.031Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:Client Page"}
+{"id":"mxixlhtjfe1o2","ts":"2026-12-11T11:57:28.567Z","level":"info","type":"send","message":"Sent message to 919891404817@c.us","by":"api:Client Page"}
+{"id":"mxixlqazfhtyv","ts":"2026-12-11T11:57:39.563Z","level":"info","type":"message_in","message":"Message received from 919891404817@c.us"}
+{"id":"mxixn6z7xpu01","ts":"2026-12-11T11:58:47.827Z","level":"info","type":"action","message":"Outbound webhook removed","by":"127.0.0.1"}
+{"id":"mxixockrkyeec","ts":"2026-12-11T11:59:41.740Z","level":"info","type":"send","message":"Sent message to 919891404817@c.us","by":"api:Client Page"}
+{"id":"mxixp7modkqxm","ts":"2026-12-11T12:00:21.984Z","level":"info","type":"message_in","message":"Message received from 919891404817@c.us"}
+{"id":"mxixr7xlq9t8z","ts":"2026-12-11T12:01:55.689Z","level":"info","type":"message_in","message":"Message received from 919891404817@c.us"}
+{"id":"mxixuqtz2zv02","ts":"2026-12-11T12:04:40.151Z","level":"info","type":"action","message":"Outbound webhook added: ClientWACP","by":"127.0.0.1"}
+{"id":"mxixy42q46mwp","ts":"2026-12-11T12:07:17.282Z","level":"info","type":"send","message":"Sent message to 919891404817@c.us","by":"api:Client Page"}
+{"id":"mxixyb7xub9qf","ts":"2026-12-11T12:07:26.541Z","level":"info","type":"message_in","message":"Message received from 919891404817@c.us"}
+{"id":"mxixylkl46t0q","ts":"2026-12-11T12:07:39.957Z","level":"info","type":"send","message":"Sent message to 919891404817@c.us","by":"api:Client Page"}
+{"id":"mxixys3r1ph0r","ts":"2026-12-11T12:07:48.423Z","level":"info","type":"message_in","message":"Message received from 919891404817@c.us"}
+{"id":"mxixzw4o526ca","ts":"2026-12-11T12:08:40.296Z","level":"info","type":"send","message":"Sent picture to 918527126564@c.us","by":"api:Client Page"}
+{"id":"mxiy0qboxb479","ts":"2026-12-11T12:09:19.428Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxiy128c0hzgk","ts":"2026-12-11T12:09:34.860Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxiy1riaydgbs","ts":"2026-12-11T12:10:07.618Z","level":"info","type":"send","message":"Sent message to 919891404817@c.us","by":"api:Client Page"}
+{"id":"mxiy24ru75bc3","ts":"2026-12-11T12:10:24.810Z","level":"info","type":"message_in","message":"Message received from 919891404817@c.us"}
+{"id":"mxiy434n6xh66","ts":"2026-12-11T12:11:55.991Z","level":"error","type":"send","message":"Failed message to 919013491108@c.us: The Server returned an error (HTTP 500): Starting a chat with a new number requires an applied restricted or premium license.","by":"api:Client Page"}
+{"id":"mxj1bn4y8pg6n","ts":"2026-12-11T13:41:47.362Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxj1bn54c5641","ts":"2026-12-11T13:41:47.368Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxj1bn6dn5hyq","ts":"2026-12-11T13:41:47.413Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 16908)","by":"autostart"}
+{"id":"mxj1bxdwlmxax","ts":"2026-12-11T13:42:00.644Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxj1c5x3unrn7","ts":"2026-12-11T13:42:11.703Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxj1c8bfj7m69","ts":"2026-12-11T13:42:14.811Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxj1fmxej0ivk","ts":"2026-12-11T13:44:53.714Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxj1fnd0txwcr","ts":"2026-12-11T13:44:54.276Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxj1fojunxxvk","ts":"2026-12-11T13:44:55.818Z","level":"info","type":"send","message":"Sent message to 919013491108@c.us","by":"api:Client Page"}
+{"id":"mxj1g0mv21rrh","ts":"2026-12-11T13:45:11.479Z","level":"info","type":"message_in","message":"Message received from 919013491108@c.us"}
+{"id":"mxj1g8js51jib","ts":"2026-12-11T13:45:21.736Z","level":"info","type":"message_in","message":"Message received from 919013491108@c.us"}
+{"id":"mxj1k74fuz02d","ts":"2026-12-11T13:48:26.511Z","level":"info","type":"send","message":"Sent picture to 919013491108@c.us","by":"api:Client Page"}
+{"id":"mxj1mqcxy5fqb","ts":"2026-12-11T13:50:24.753Z","level":"error","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxj1mqcz8tiaz","ts":"2026-12-11T13:50:24.755Z","level":"error","type":"process_crashed","message":"The Server stopped unexpectedly (code 1)"}
+{"id":"mxj1mqd2phmlv","ts":"2026-12-11T13:50:24.758Z","level":"warn","type":"auto_restart","message":"Auto-restart #1 in 3s"}
+{"id":"mxkefwyz80l9x","ts":"2026-12-12T12:36:47.915Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxkefwz4b98b3","ts":"2026-12-12T12:36:47.920Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxkefx0beb9m6","ts":"2026-12-12T12:36:47.963Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 21288)","by":"autostart"}
+{"id":"mxkegblbl5p80","ts":"2026-12-12T12:37:06.863Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxkegblfospfp","ts":"2026-12-12T12:37:06.867Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxkegbmedgq0k","ts":"2026-12-12T12:37:06.902Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 24884)","by":"autostart"}
+{"id":"mxkej8bjb93yg","ts":"2026-12-12T12:39:22.591Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxkejk3n6ar85","ts":"2026-12-12T12:39:37.859Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxkejmm5w4iwf","ts":"2026-12-12T12:39:41.117Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxkel1v49ylsu","ts":"2026-12-12T12:40:47.536Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxkel1xj4kyxb","ts":"2026-12-12T12:40:47.623Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxkesgz2ry3iw","ts":"2026-12-12T12:46:33.710Z","level":"info","type":"action","message":"API key \"ClientApp\" created","by":"127.0.0.1"}
+{"id":"mxkeu2jeo8oiy","ts":"2026-12-12T12:47:48.314Z","level":"info","type":"action","message":"Outbound webhook added: ClientApp","by":"127.0.0.1"}
+{"id":"mxkewji1axxex","ts":"2026-12-12T12:49:43.609Z","level":"info","type":"send","message":"Sent picture to 918527126564@c.us","by":"api:ClientApp"}
+{"id":"mxkez0z0mrkoy","ts":"2026-12-12T12:51:39.564Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ClientApp"}
+{"id":"mxkf0d7uhr9ot","ts":"2026-12-12T12:52:42.090Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:Client Page"}
+{"id":"mxkf23l40gpmx","ts":"2026-12-12T12:54:02.920Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkf76octumbz","ts":"2026-12-12T12:58:00.204Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkf8s7mlwwde","ts":"2026-12-12T12:59:14.770Z","level":"info","type":"action","message":"Outbound webhook removed","by":"127.0.0.1"}
+{"id":"mxkf93bsltkae","ts":"2026-12-12T12:59:29.176Z","level":"info","type":"action","message":"Outbound webhook added: ClientApp","by":"127.0.0.1"}
+{"id":"mxkf9qinv9xzq","ts":"2026-12-12T12:59:59.231Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ClientApp"}
+{"id":"mxkffnp9u3if5","ts":"2026-12-12T13:04:35.517Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkfiaytnlodi","ts":"2026-12-12T13:06:38.981Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkfkca7jydkh","ts":"2026-12-12T13:08:13.999Z","level":"info","type":"action","message":"Outbound webhook removed","by":"127.0.0.1"}
+{"id":"mxkfkogu1h3za","ts":"2026-12-12T13:08:29.790Z","level":"info","type":"action","message":"Outbound webhook added: ClientApp","by":"127.0.0.1"}
+{"id":"mxkfli9hgib3n","ts":"2026-12-12T13:09:08.405Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ClientApp"}
+{"id":"mxkflufnch7ty","ts":"2026-12-12T13:09:24.179Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkfml3u6u7l0","ts":"2026-12-12T13:09:58.746Z","level":"info","type":"send","message":"Sent picture to 918527126564@c.us","by":"api:ClientApp"}
+{"id":"mxkfnedug8ywp","ts":"2026-12-12T13:10:36.690Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkfo6uiv1jcl","ts":"2026-12-12T13:11:13.578Z","level":"info","type":"send","message":"Sent picture to 918527126564@c.us","by":"api:ClientApp"}
+{"id":"mxkhutpjbjuih","ts":"2026-12-12T14:12:22.375Z","level":"info","type":"action","message":"Outbound webhook removed","by":"127.0.0.1"}
+{"id":"mxkhuvkl3yyb8","ts":"2026-12-12T14:12:24.789Z","level":"info","type":"action","message":"Outbound webhook removed","by":"127.0.0.1"}
+{"id":"mxkhuzd03efxk","ts":"2026-12-12T14:12:29.700Z","level":"info","type":"action","message":"API key revoked","by":"127.0.0.1"}
+{"id":"mxkhvsw1s4rjw","ts":"2026-12-12T14:13:07.969Z","level":"info","type":"action","message":"Outbound webhook removed","by":"127.0.0.1"}
+{"id":"mxkhw6jzfhhz6","ts":"2026-12-12T14:13:25.679Z","level":"info","type":"action","message":"Outbound webhook added: ClientApp","by":"127.0.0.1"}
+{"id":"mxkhx1hxydbbm","ts":"2026-12-12T14:14:05.781Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ClientApp"}
+{"id":"mxkhxnkaho06m","ts":"2026-12-12T14:14:34.378Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkiivd2ki6lq","ts":"2026-12-12T14:31:04.262Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxkiivpkq6jxm","ts":"2026-12-12T14:31:04.712Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxkiix7qprvme","ts":"2026-12-12T14:31:06.662Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 15692)","by":"127.0.0.1"}
+{"id":"mxkij97vpndt1","ts":"2026-12-12T14:31:22.220Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxkijhoey7rzx","ts":"2026-12-12T14:31:33.182Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxkik6474et04","ts":"2026-12-12T14:32:04.855Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxkik7gfiqjdv","ts":"2026-12-12T14:32:06.591Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxkikhv3ghjat","ts":"2026-12-12T14:32:20.079Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkip2t5vrzrk","ts":"2026-12-12T14:35:53.849Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxkip34ix3dkj","ts":"2026-12-12T14:35:54.258Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxkip36c4nw9h","ts":"2026-12-12T14:35:54.324Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 12900)","by":"127.0.0.1"}
+{"id":"mxkipa6wzleje","ts":"2026-12-12T14:36:03.416Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxkiphu1m3x12","ts":"2026-12-12T14:36:13.321Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxkiq7m4zbkz1","ts":"2026-12-12T14:36:46.732Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxkiq8g7he2dv","ts":"2026-12-12T14:36:47.815Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxkiqi149jy8z","ts":"2026-12-12T14:37:00.232Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkiruelxuw4w","ts":"2026-12-12T14:38:02.925Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkizyp7wttww","ts":"2026-12-12T14:44:21.739Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkj9hgovn307","ts":"2026-12-12T14:51:45.960Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxkj9htdmpxj1","ts":"2026-12-12T14:51:46.417Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxkj9hvgiwib6","ts":"2026-12-12T14:51:46.492Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 24264)","by":"127.0.0.1"}
+{"id":"mxkj9oe6x139h","ts":"2026-12-12T14:51:54.942Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxkj9ysgqc97n","ts":"2026-12-12T14:52:08.416Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxkjadqbugasu","ts":"2026-12-12T14:52:27.779Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxkjaettfiokm","ts":"2026-12-12T14:52:29.201Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxkjayk3xfsz7","ts":"2026-12-12T14:52:54.771Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxkjayk8m07bu","ts":"2026-12-12T14:52:54.776Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxkjaylhcgoq3","ts":"2026-12-12T14:52:54.821Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 19968)","by":"autostart"}
+{"id":"mxkjb66zt996w","ts":"2026-12-12T14:53:04.667Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxkjbm6apt89i","ts":"2026-12-12T14:53:25.378Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxkjcabmm10zy","ts":"2026-12-12T14:53:56.674Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxkjcarpde2m7","ts":"2026-12-12T14:53:57.253Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxkjcg7oezr4p","ts":"2026-12-12T14:54:04.308Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxkjdshv4mnra","ts":"2026-12-12T14:55:06.883Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxkjdsi2v8h3r","ts":"2026-12-12T14:55:06.890Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxkjdsjpmxznl","ts":"2026-12-12T14:55:06.949Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 27292)","by":"autostart"}
+{"id":"mxkje04pt91yt","ts":"2026-12-12T14:55:16.777Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxkje63hz7x6e","ts":"2026-12-12T14:55:24.509Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxkjeu3vouctq","ts":"2026-12-12T14:55:55.627Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxkjev9vtfb5r","ts":"2026-12-12T14:55:57.139Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxkjommjowxac","ts":"2026-12-12T15:03:32.491Z","level":"info","type":"session_event","message":"Server reported: State: OPENING → OPENING"}
+{"id":"mxkjonitl3guw","ts":"2026-12-12T15:03:33.653Z","level":"info","type":"session_event","message":"Server reported: State: OPENING → PAIRING"}
+{"id":"mxkjonjbgv1kz","ts":"2026-12-12T15:03:33.671Z","level":"info","type":"session_event","message":"Server reported: State: PAIRING → CONNECTED"}
+{"id":"mxkjpbr8gfht4","ts":"2026-12-12T15:04:05.060Z","level":"error","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxkjpbraomqvs","ts":"2026-12-12T15:04:05.062Z","level":"error","type":"process_crashed","message":"The Server stopped unexpectedly (code 1)"}
+{"id":"mxkjpbrb7zmq7","ts":"2026-12-12T15:04:05.063Z","level":"warn","type":"auto_restart","message":"Auto-restart #1 in 3s"}
+{"id":"mxlqd61b0mc9h","ts":"2026-12-13T10:58:21.263Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxlqd61hwsxdn","ts":"2026-12-13T10:58:21.269Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxlqd6384jsa6","ts":"2026-12-13T10:58:21.332Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 13068)","by":"autostart"}
+{"id":"mxlqderi6ja26","ts":"2026-12-13T10:58:32.574Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxlqdnfa4ofhu","ts":"2026-12-13T10:58:43.798Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxlqe5lf7av7e","ts":"2026-12-13T10:59:07.347Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxlqe6rh4cflx","ts":"2026-12-13T10:59:08.861Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxlqo316qns4w","ts":"2026-12-13T11:06:50.586Z","level":"info","type":"action","message":"API key \"ACC\" created","by":"127.0.0.1"}
+{"id":"mxlqqeptuoicg","ts":"2026-12-13T11:08:39.041Z","level":"info","type":"action","message":"Outbound webhook added: ACC","by":"127.0.0.1"}
+{"id":"mxlqsipl0naep","ts":"2026-12-13T11:10:17.529Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxlqstncc9c33","ts":"2026-12-13T11:10:31.704Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlqt4vw8xc6n","ts":"2026-12-13T11:10:46.268Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlqtgsl6b2y9","ts":"2026-12-13T11:11:01.701Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlrbi7ejy5f0","ts":"2026-12-13T11:25:03.338Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxlrbigzg36x4","ts":"2026-12-13T11:25:03.683Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxlrclj3q1yvi","ts":"2026-12-13T11:25:54.303Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxlrclj8nfwyv","ts":"2026-12-13T11:25:54.308Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxlrclklkqnxi","ts":"2026-12-13T11:25:54.357Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 5716)","by":"autostart"}
+{"id":"mxlrczyaz5tcr","ts":"2026-12-13T11:26:12.994Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxlrd8odan62v","ts":"2026-12-13T11:26:24.301Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxlrdy1iu2wsa","ts":"2026-12-13T11:26:57.174Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxlrdy6g7w221","ts":"2026-12-13T11:26:57.352Z","level":"info","type":"session_event","message":"Server reported: State: PAIRING → CONNECTED"}
+{"id":"mxlrdy7naecjt","ts":"2026-12-13T11:26:57.395Z","level":"info","type":"session_event","message":"Server reported: State: PAIRING → PAIRING"}
+{"id":"mxlrdy8uzdkdx","ts":"2026-12-13T11:26:57.438Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxlre70gjmasx","ts":"2026-12-13T11:27:08.800Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxlrecneglsdv","ts":"2026-12-13T11:27:16.106Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlrekzb4qsrk","ts":"2026-12-13T11:27:26.903Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlrvlinr1imx","ts":"2026-12-13T11:40:40.751Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxlrvvuviz39c","ts":"2026-12-13T11:40:54.151Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxls1piln3cl7","ts":"2026-12-13T11:45:25.869Z","level":"info","type":"action","message":"Outbound webhook added: ClientCRM","by":"127.0.0.1"}
+{"id":"mxls23prigpak","ts":"2026-12-13T11:45:44.271Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxls2dp9642hf","ts":"2026-12-13T11:45:57.213Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxls2jja80jj9","ts":"2026-12-13T11:46:04.774Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxls2v8futa52","ts":"2026-12-13T11:46:19.935Z","level":"info","type":"action","message":"Outbound webhook removed","by":"127.0.0.1"}
+{"id":"mxls39da6jaxh","ts":"2026-12-13T11:46:38.254Z","level":"info","type":"action","message":"Outbound webhook added: ClientCRM","by":"127.0.0.1"}
+{"id":"mxls3l1no575v","ts":"2026-12-13T11:46:53.387Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxls3robqqy9p","ts":"2026-12-13T11:47:01.979Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxls404vv4z7d","ts":"2026-12-13T11:47:12.943Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxls48i63flzs","ts":"2026-12-13T11:47:23.790Z","level":"info","type":"send","message":"Sent picture to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxls4f518ewft","ts":"2026-12-13T11:47:32.389Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxls8cfhtlqgr","ts":"2026-12-13T11:50:35.501Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxls8mmh7v7kn","ts":"2026-12-13T11:50:48.713Z","level":"info","type":"send","message":"Sent picture to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxls9cf70a6yv","ts":"2026-12-13T11:51:22.147Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlsgqykf9t98","ts":"2026-12-13T11:57:07.580Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxlsh23i9bv83","ts":"2026-12-13T11:57:22.014Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlsmmk96zg2x","ts":"2026-12-13T12:01:41.817Z","level":"info","type":"action","message":"Outbound webhook removed","by":"127.0.0.1"}
+{"id":"mxlsmycchy60x","ts":"2026-12-13T12:01:57.084Z","level":"info","type":"action","message":"Outbound webhook added: ClientCRM","by":"127.0.0.1"}
+{"id":"mxlsnlvxm0abx","ts":"2026-12-13T12:02:27.597Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlso3danvv6w","ts":"2026-12-13T12:02:50.254Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxlsocl033ar3","ts":"2026-12-13T12:03:02.196Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlsptvj89d82","ts":"2026-12-13T12:04:11.263Z","level":"info","type":"action","message":"API key \"ClientCRM\" created","by":"127.0.0.1"}
+{"id":"mxlsquo9n1i1p","ts":"2026-12-13T12:04:58.953Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxlsr2bmwhs9e","ts":"2026-12-13T12:05:08.866Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlss83vf1lbk","ts":"2026-12-13T12:06:03.019Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlsuj91utb4l","ts":"2026-12-13T12:07:50.773Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlt1ds6guei3","ts":"2026-12-13T12:13:10.278Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlt1oxrmdoi6","ts":"2026-12-13T12:13:24.735Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxlt20qgsuijo","ts":"2026-12-13T12:13:40.024Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlt2b5nea86b","ts":"2026-12-13T12:13:53.531Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlt2bchoiu9r","ts":"2026-12-13T12:13:53.777Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlt2bm3426id","ts":"2026-12-13T12:13:54.123Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlwlfh6862lc","ts":"2026-12-13T13:52:44.442Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"api:ClientCRM"}
+{"id":"mxlwnc0kocb2r","ts":"2026-12-13T13:54:13.268Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxlwnc9fyvihk","ts":"2026-12-13T13:54:13.587Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxlwncbdckw7i","ts":"2026-12-13T13:54:13.657Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 25588)","by":"127.0.0.1"}
+{"id":"mxlwniy8nfdze","ts":"2026-12-13T13:54:22.256Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxlwnr24pz2w4","ts":"2026-12-13T13:54:32.764Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxlwodym1p8nc","ts":"2026-12-13T13:55:02.446Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxlwoe31gp7m8","ts":"2026-12-13T13:55:02.605Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxlwop64zapeb","ts":"2026-12-13T13:55:16.972Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"127.0.0.1"}
+{"id":"mxlwow7qbrhb4","ts":"2026-12-13T13:55:26.102Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ClientCRM"}
+{"id":"mxlwpe0jf67xz","ts":"2026-12-13T13:55:49.171Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ClientCRM"}
+{"id":"mxlwpubnouwrk","ts":"2026-12-13T13:56:10.307Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlwsd5a253n6","ts":"2026-12-13T13:58:08.014Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ClientCRM"}
+{"id":"mxlwspvsotuyh","ts":"2026-12-13T13:58:24.520Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlwsw6v3u2mv","ts":"2026-12-13T13:58:32.695Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlx7ksxll0i2","ts":"2026-12-13T14:09:57.777Z","level":"error","type":"send","message":"Failed message to 919263447933@c.us: The Server returned an error (HTTP 500): Starting a chat with a new number requires an applied restricted or premium license.","by":"127.0.0.1"}
+{"id":"mxlxa4r7is5bi","ts":"2026-12-13T14:11:56.947Z","level":"info","type":"message_in","message":"Message received from 919263447933@c.us"}
+{"id":"mxlxa941nkffw","ts":"2026-12-13T14:12:02.593Z","level":"info","type":"send","message":"Sent message to 919263447933@c.us","by":"127.0.0.1"}
+{"id":"mxlxe3i5ktkia","ts":"2026-12-13T14:15:01.949Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxlxej9o2lgi0","ts":"2026-12-13T14:15:22.380Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlxeoyhfmvrl","ts":"2026-12-13T14:15:29.753Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlxhv2eogwzu","ts":"2026-12-13T14:17:57.638Z","level":"info","type":"send","message":"Sent message to 919263447933@c.us","by":"127.0.0.1"}
+{"id":"mxlxi8rwg8ufv","ts":"2026-12-13T14:18:15.404Z","level":"info","type":"send","message":"Sent picture to 919263447933@c.us","by":"127.0.0.1"}
+{"id":"mxlxijon8co0m","ts":"2026-12-13T14:18:29.543Z","level":"info","type":"message_in","message":"Message received from 919263447933@c.us"}
+{"id":"mxlxjhci1f1zy","ts":"2026-12-13T14:19:13.170Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ClientCRM"}
+{"id":"mxlxkji3tzlt2","ts":"2026-12-13T14:20:02.619Z","level":"info","type":"send","message":"Sent message to 919263447933@c.us","by":"api:ClientCRM"}
+{"id":"mxlz4bpdny62o","ts":"2026-12-13T15:03:25.249Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"api:ACC"}
+{"id":"mxlz4mlzqa511","ts":"2026-12-13T15:03:39.383Z","level":"info","type":"action","message":"Chat with 918527126564 cleared (84 messages)","by":"127.0.0.1"}
+{"id":"mxlz4yuz29rym","ts":"2026-12-13T15:03:55.259Z","level":"error","type":"send","message":"Failed message to 918527126564@c.us: The Server returned an error (HTTP 500): sendText could not confirm the result. The message may have been sent; check the chat before retrying.","by":"127.0.0.1"}
+{"id":"mxlz52r4bd6vg","ts":"2026-12-13T15:04:00.304Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxlz533jsgwys","ts":"2026-12-13T15:04:00.751Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxlz535sphfsy","ts":"2026-12-13T15:04:00.832Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 15676)","by":"127.0.0.1"}
+{"id":"mxlz59wgagxi9","ts":"2026-12-13T15:04:09.568Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxlz5jpqrdjxj","ts":"2026-12-13T15:04:22.286Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxlz69lenlne6","ts":"2026-12-13T15:04:55.826Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxlz69n2givxg","ts":"2026-12-13T15:04:55.886Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxlz6e7rw56dl","ts":"2026-12-13T15:05:01.815Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxlz6tmf3r3ax","ts":"2026-12-13T15:05:21.783Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ClientCRM"}
+{"id":"mxlz70ka3qx6c","ts":"2026-12-13T15:05:30.778Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlz8gzr4ozaj","ts":"2026-12-13T15:06:38.728Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlzddh467zuh","ts":"2026-12-13T15:10:27.448Z","level":"info","type":"action","message":"Outbound webhook removed","by":"127.0.0.1"}
+{"id":"mxlze40nh287n","ts":"2026-12-13T15:11:01.847Z","level":"info","type":"action","message":"Outbound webhook added: ClientWACP","by":"127.0.0.1"}
+{"id":"mxlzeughgaeki","ts":"2026-12-13T15:11:36.113Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ACC"}
+{"id":"mxlzf3jwxjsug","ts":"2026-12-13T15:11:47.900Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxlzg92f3bqua","ts":"2026-12-13T15:12:41.703Z","level":"error","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxlzg92hv5vwh","ts":"2026-12-13T15:12:41.705Z","level":"error","type":"process_crashed","message":"The Server stopped unexpectedly (code 1)"}
+{"id":"mxlzg92j7s8l2","ts":"2026-12-13T15:12:41.707Z","level":"warn","type":"auto_restart","message":"Auto-restart #1 in 3s"}
+{"id":"mxmwvya30wrpb","ts":"2026-12-14T06:48:41.547Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxmwvyaal3smd","ts":"2026-12-14T06:48:41.554Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxmwvybphq5o6","ts":"2026-12-14T06:48:41.605Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 24176)","by":"autostart"}
+{"id":"mxmwwhmyubpub","ts":"2026-12-14T06:49:06.634Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxmwwq1nmiv0u","ts":"2026-12-14T06:49:17.531Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxmwxjk73rpso","ts":"2026-12-14T06:49:55.783Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxmwxkngaxw8i","ts":"2026-12-14T06:49:57.196Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxmx12dkr4hjr","ts":"2026-12-14T06:52:40.137Z","level":"info","type":"settings_changed","message":"Settings changed: ACTIVITY_RETENTION_DAYS, LOG_RETENTION_DAYS","by":"127.0.0.1"}
+{"id":"mxmx1eja35y1a","ts":"2026-12-14T06:52:55.894Z","level":"info","type":"settings_changed","message":"Settings changed: PANEL_PASSWORD","by":"127.0.0.1"}
+{"id":"mxmxcb0aolo3k","ts":"2026-12-14T07:01:24.538Z","level":"error","type":"send","message":"Failed message to 919891404817@c.us: The Server returned an error (HTTP 500): Starting a chat with a new number requires an applied restricted or premium license.","by":"api:ClientCRM"}
+{"id":"mxmxci7abybh5","ts":"2026-12-14T07:01:33.862Z","level":"error","type":"send","message":"Failed message to 919891404817@c.us: The Server returned an error (HTTP 500): Starting a chat with a new number requires an applied restricted or premium license.","by":"127.0.0.1"}
+{"id":"mxmxdzlbl3rkc","ts":"2026-12-14T07:02:43.055Z","level":"info","type":"send","message":"Sent message to 919891404817@c.us","by":"api:ClientCRM"}
+{"id":"mxmxeadi37uel","ts":"2026-12-14T07:02:57.030Z","level":"info","type":"send","message":"Sent message to 918527126564@c.us","by":"api:ClientCRM"}
+{"id":"mxmxenmioyutj","ts":"2026-12-14T07:03:14.202Z","level":"info","type":"message_in","message":"Message received from 918527126564@c.us"}
+{"id":"mxmxewxc52yq2","ts":"2026-12-14T07:03:26.256Z","level":"info","type":"message_in","message":"Message received from 919891404817@c.us"}
+{"id":"mxmyq88haehs1","ts":"2026-12-14T07:40:13.745Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxmyq8k6xqwyv","ts":"2026-12-14T07:40:14.166Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxmyq8mg6w6fc","ts":"2026-12-14T07:40:14.248Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 27096)","by":"127.0.0.1"}
+{"id":"mxmyqfncg761f","ts":"2026-12-14T07:40:23.352Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxmyqmt19si17","ts":"2026-12-14T07:40:32.629Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxmyrc3jzu6sp","ts":"2026-12-14T07:41:05.407Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxmyrccn3spqp","ts":"2026-12-14T07:41:05.735Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxmytzqonun2j","ts":"2026-12-14T07:43:09.360Z","level":"error","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxmytzqr54sgu","ts":"2026-12-14T07:43:09.363Z","level":"error","type":"process_crashed","message":"The Server stopped unexpectedly (code 1)"}
+{"id":"mxmytzqt42rar","ts":"2026-12-14T07:43:09.365Z","level":"warn","type":"auto_restart","message":"Auto-restart #1 in 3s"}
+{"id":"mxmyu192c237c","ts":"2026-12-14T07:43:11.318Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxmyu198k0zyf","ts":"2026-12-14T07:43:11.324Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxmyu1alhfqos","ts":"2026-12-14T07:43:11.373Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 22384)","by":"autostart"}
+{"id":"mxmyu85prbjay","ts":"2026-12-14T07:43:20.269Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxmyuolw1vvjx","ts":"2026-12-14T07:43:41.588Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxmyvcso9qgbe","ts":"2026-12-14T07:44:12.936Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxmyve60lsd62","ts":"2026-12-14T07:44:14.712Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxmywy6xrvc6q","ts":"2026-12-14T07:45:27.321Z","level":"info","type":"action","message":"Client view link generated (any previous link for this number stops working)","by":"127.0.0.1"}
+{"id":"mxmzfpft7hsa7","ts":"2026-12-14T08:00:02.441Z","level":"info","type":"action","message":"Outbound webhook removed","by":"127.0.0.1"}
+{"id":"mxn9f3ts6p3rj","ts":"2026-12-14T12:39:30.592Z","level":"error","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxn9f3tw2f7ns","ts":"2026-12-14T12:39:30.596Z","level":"error","type":"process_crashed","message":"The Server stopped unexpectedly (code 1)"}
+{"id":"mxn9f3tyi3fkl","ts":"2026-12-14T12:39:30.598Z","level":"warn","type":"auto_restart","message":"Auto-restart #1 in 3s"}
+{"id":"mxsmqzx1eesgx","ts":"2026-12-18T06:51:31.285Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxsmqzx4cnm04","ts":"2026-12-18T06:51:31.288Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxsmqzycvrrcu","ts":"2026-12-18T06:51:31.332Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 20444)","by":"autostart"}
+{"id":"mxsmryxe6d69l","ts":"2026-12-18T06:52:16.658Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxsmstitwdmyw","ts":"2026-12-18T06:52:56.309Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxsmsucb0p38i","ts":"2026-12-18T06:52:57.371Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsmtmzbo36s4","ts":"2026-12-18T06:53:34.487Z","level":"warn","type":"session_event","message":"Server reported: debug: qr_refresh_poll_failed {\"component\":\"core\",\"context\":{\"error\":\"[puppeteer:evaluateScript] Execution context was destroyed, most likely because of a navigation. | scriptBytes=516 | scriptPreview"}
+{"id":"mxsmuozeo71rd","ts":"2026-12-18T06:54:23.738Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxsmup75vr5bl","ts":"2026-12-18T06:54:24.017Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxsmwag9wrmek","ts":"2026-12-18T06:55:38.217Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxsmwatzx7xgx","ts":"2026-12-18T06:55:38.711Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxsmweyzt6pp3","ts":"2026-12-18T06:55:44.075Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 23900)","by":"127.0.0.1"}
+{"id":"mxsmwmny2u617","ts":"2026-12-18T06:55:54.046Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxsmwqj2ppagt","ts":"2026-12-18T06:55:59.054Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxsmwszdh8tsi","ts":"2026-12-18T06:56:02.233Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsmzkei24qqz","ts":"2026-12-18T06:58:11.082Z","level":"info","type":"session_event","message":"Server reported: State: AUTHENTICATING → READY"}
+{"id":"mxsmzkh7zlf77","ts":"2026-12-18T06:58:11.179Z","level":"success","type":"session_restored","message":"Saved session restored - WhatsApp ready (no QR needed)"}
+{"id":"mxsn4t771mp6e","ts":"2026-12-18T07:02:15.763Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxsn4tjz2w0t0","ts":"2026-12-18T07:02:16.223Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxsn4vwu7l6kv","ts":"2026-12-18T07:02:19.278Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 28640)","by":"127.0.0.1"}
+{"id":"mxsn52xvfsits","ts":"2026-12-18T07:02:28.387Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxsn572toueka","ts":"2026-12-18T07:02:33.749Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxsn598ndmmnk","ts":"2026-12-18T07:02:36.551Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsn8psyqkqt9","ts":"2026-12-18T07:05:17.986Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsn9wsa2o3z9","ts":"2026-12-18T07:06:13.690Z","level":"error","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxsn9wsc1inny","ts":"2026-12-18T07:06:13.692Z","level":"error","type":"process_crashed","message":"The Server stopped unexpectedly (code 1)"}
+{"id":"mxsn9wseb3wp3","ts":"2026-12-18T07:06:13.694Z","level":"warn","type":"auto_restart","message":"Auto-restart #1 in 3s"}
+{"id":"mxsnd7samw369","ts":"2026-12-18T07:08:47.914Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxsnd7sesmk3n","ts":"2026-12-18T07:08:47.918Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxsnd7twycz1k","ts":"2026-12-18T07:08:47.972Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 24856)","by":"autostart"}
+{"id":"mxsndh2aatmdh","ts":"2026-12-18T07:08:59.939Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxsndm4pbqx2w","ts":"2026-12-18T07:09:06.505Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxsndp8jjn9r9","ts":"2026-12-18T07:09:10.531Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsndxc1864d2","ts":"2026-12-18T07:09:21.025Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxsndxc7xcipv","ts":"2026-12-18T07:09:21.031Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxsndxdue6qg8","ts":"2026-12-18T07:09:21.090Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 24868)","by":"autostart"}
+{"id":"mxsne3rha1qms","ts":"2026-12-18T07:09:29.357Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxsne7ez1116u","ts":"2026-12-18T07:09:34.091Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxsneabs7046c","ts":"2026-12-18T07:09:37.865Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsnhphx8nl21","ts":"2026-12-18T07:12:17.493Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsnl6aub4sfl","ts":"2026-12-18T07:14:59.238Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsnoon1p85gc","ts":"2026-12-18T07:17:42.973Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsnr8wm9ki7b","ts":"2026-12-18T07:19:42.550Z","level":"info","type":"process_stop","message":"Stop requested","by":"127.0.0.1"}
+{"id":"mxsnr96xardoj","ts":"2026-12-18T07:19:42.921Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxsntamqbsxy2","ts":"2026-12-18T07:21:18.098Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxsntamvhe4uc","ts":"2026-12-18T07:21:18.103Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxsntao382q9e","ts":"2026-12-18T07:21:18.147Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 3444)","by":"autostart"}
+{"id":"mxsntgls7jwk7","ts":"2026-12-18T07:21:25.840Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxsntjzfl6n16","ts":"2026-12-18T07:21:30.219Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxsntln7ngugm","ts":"2026-12-18T07:21:32.371Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsnuqnyzb3j6","ts":"2026-12-18T07:22:25.534Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxsnuqo3r4vap","ts":"2026-12-18T07:22:25.539Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxsnuqpmtpvw1","ts":"2026-12-18T07:22:25.594Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 16004)","by":"autostart"}
+{"id":"mxsnuwdfrd2pm","ts":"2026-12-18T07:22:32.931Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxsnv04ocl00w","ts":"2026-12-18T07:22:37.800Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxsnv162ib0jg","ts":"2026-12-18T07:22:39.146Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}
+{"id":"mxsnw00udf3sm","ts":"2026-12-18T07:23:24.318Z","level":"info","type":"webhook_stop","message":"Webhook stopped","by":"dashboard"}
+{"id":"mxsnw0146y9gj","ts":"2026-12-18T07:23:24.328Z","level":"info","type":"process_stop","message":"Dashboard is shutting down - stopping the Server","by":"dashboard"}
+{"id":"mxsnw017v4xte","ts":"2026-12-18T07:23:24.331Z","level":"info","type":"process_stop","message":"Stop requested","by":"dashboard"}
+{"id":"mxsnw08mq4gnp","ts":"2026-12-18T07:23:24.598Z","level":"info","type":"process_exit","message":"Server exited (code 1, signal -)"}
+{"id":"mxsnw33evfcr1","ts":"2026-12-18T07:23:28.298Z","level":"info","type":"panel_start","message":"DigiCN WACP Dashboard started on 127.0.0.1:3000"}
+{"id":"mxsnw33v8bacx","ts":"2026-12-18T07:23:28.315Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3001/webhook","by":"dashboard"}
+{"id":"mxsnw360h6mfm","ts":"2026-12-18T07:23:28.392Z","level":"info","type":"process_start","message":"Server started (session \"main\", pid 17960)","by":"autostart"}
+{"id":"mxsnw9kxr66ps","ts":"2026-12-18T07:23:36.705Z","level":"info","type":"session_event","message":"Server reported: State: DISCONNECTED → STARTING"}
+{"id":"mxsnwd5us3ei1","ts":"2026-12-18T07:23:41.346Z","level":"info","type":"session_event","message":"Server reported: State: STARTING → AUTHENTICATING"}
+{"id":"mxsnwei6mwfbu","ts":"2026-12-18T07:23:43.086Z","level":"info","type":"qr_required","message":"QR code ready - scan it from WhatsApp > Linked devices"}

@@ -1,0 +1,40 @@
+{
+  "server": {
+    "sessionId": "main",
+    "url": "http://127.0.0.1:8080",
+    "bindHost": "127.0.0.1",
+    "autoStart": true,
+    "autoRestart": true,
+    "builtinDashboard": false,
+    "builtinDashboardPort": 3002
+  },
+  "webhook": {
+    "enabled": true,
+    "events": "message.any, ack.changed, session.logout, session.state.changed",
+    "host": "127.0.0.1",
+    "port": 3001
+  },
+  "dashboard": {
+    "host": "127.0.0.1",
+    "port": 3000,
+    "user": "admin"
+  },
+  "numbers": {
+    "internationalMode": false,
+    "defaultCountryCode": "91"
+  },
+  "logs": {
+    "retentionDays": 7,
+    "activityRetentionDays": 30,
+    "chatHistoryDays": 0,
+    "apiBodies": true
+  },
+  "advanced": {
+    "workDir": "",
+    "stopServerOnExit": true,
+    "sendTimeoutMs": 15000,
+    "sendGapMs": 1500,
+    "sendQueueMax": 100,
+    "maxMessageLength": 4096
+  }
+}

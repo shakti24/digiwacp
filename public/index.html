@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>DigiCN WACP</title>
+<dialog id="dlgPic"><h3>Send Picture</h3><p class="muted small" id="picInfo"></p><img id="picPrev" alt="Preview">
+  <input id="picCap" type="text" maxlength="1024" placeholder="Add a caption (optional)" autocomplete="off">
+  <div class="btns"><button class="btn" id="picCancel" type="button">Cancel</button><button class="btn primary" id="picSend" type="button">Send</button></div></dialog>
+<dialog id="dlgNums"><h3>WhatsApp Numbers</h3>
+  <!-- <p class="muted small">Each number has its own WhatsApp login, chats, contacts and logs. Nothing is shared between numbers.</p> -->
+  <div id="numList"></div>
+  <h4 style="margin:14px 0 6px">Server Licence Key <span class="muted small">(optional, per number)</span></h4>
+  <!-- <p class="muted small">open-wa (the Server) ties some features - and on some plans, sending itself - to a licence bought per WhatsApp number from <a href="https://openwa.page.link/key" target="_blank" rel="noopener">openwa.page.link/key</a>. If a number's Server reports a licence error, buy a key for that number and paste it here. Leave blank if you have not hit that error.</p> -->
+  <div class="row" style="gap:10px;flex:1">
+    <input id="numLicense" type="tel" placeholder="Licence key for the selected number" autocomplete="off">
+    <button class="btn" id="numLicenseSave" type="button">Save</button>
+  </div>
+  <p class="muted small" id="numLicenseNote"></p>
+  <h4 style="margin:14px 0 6px">Add a Number</h4>
+  <input id="numLabel" type="text" maxlength="60" placeholder="Name, e.g. Big Shop 2" autocomplete="off">
+  <input id="numId" type="text" maxlength="24" placeholder="Short id, e.g. shop2" autocomplete="off" style="margin-top:6px">
+  <div class="btns"><button class="btn" id="numClose" type="button">Close</button><button class="btn primary" id="numAdd" type="button">Add Number</button></div></dialog>
+<dialog id="dlgView"><button id="viewClose" type="button" aria-label="Close">&times;</button><img id="viewImg" alt=""></dialog>
+<dialog id="dlgApi">
+  <h3>API &amp; Webhooks <span class="muted small" id="apiNumLabel"></span></h3>
+  <!-- <p class="muted small">Let another system of yours send through this number, and be told when a message arrives or a tick changes.</p> -->
+  <h4 style="margin:14px 0 6px">API Keys</h4>
+  <!-- <p class="muted small">Send with header <code>X-Api-Key</code> to <code>POST /v1/messages/send</code>. A key shows its full value once, right after you create it.</p> -->
+  <div id="apiKeyList"></div>
+  <div class="row" style="gap:8px;margin-top:8px">
+    <input id="apiKeyLabel" type="text" maxlength="60" placeholder="What is this key for? e.g. Storefront site" autocomplete="off" style="flex:1">
+    <button class="btn primary" id="apiKeyAdd" type="button">Create Key</button>
+  </div>
+  <h4 style="margin:18px 0 6px">Outbound Webhooks</h4>
+  <!-- <p class="muted small">We will POST to this URL on the events you choose, signed with a secret shown once, at creation.</p> -->
+  <div id="apiHookList"></div>
+  <input id="hookUrl" type="text" placeholder="https://your-system.example.com/webhook" autocomplete="off" style="margin-top:8px">
+  <input id="hookLabel" type="text" maxlength="60" placeholder="Label, e.g. CRM" autocomplete="off" style="margin-top:6px">
+  <div class="row small muted" style="gap:14px;margin:8px 0">
+    <label><input type="checkbox" id="hookEvMsg" checked> message.received</label>
+    <label><input type="checkbox" id="hookEvAck" checked> ack.changed</label>
+    <label><input type="checkbox" id="hookEvMedia" checked> media.ready</label>
+    <!-- <label><input type="checkbox" id="hookEvMedia" checked> media.ready <span class="muted small">(a picture from message.received finished downloading - fetch it at GET /v1/media/&lt;id&gt;)</span></label> -->
+  </div>
+  <h4 style="margin:18px 0 6px">Client View</h4>
+  <!-- <p class="muted small">A restricted link for this number's own client: Dashboard (status, QR, their own API key names and webhooks) and full Chat, with no Settings, Terminal, Debug logs, or any other number's data. Sharing this link does not require your Dashboard password.</p> -->
+  <div id="clientAccessBox"></div>
+  <div class="btns" style="justify-content:flex-start">
+    <button class="btn" id="clientGenerate" type="button">Generate Link</button>
+    <button class="btn danger hide" id="clientRevoke" type="button">Revoke Link</button>
+  </div>
+  <div class="btns"><button class="btn" id="apiClose" type="button">Close</button><button class="btn primary" id="hookAdd" type="button">Add Webhook</button></div>
+</dialog>
+
+<script>try{if(localStorage.getItem("wacp.theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<style>
+  :root {
+    --bg: #f3f5f8; --card: #ffffff; --text: #1b2430; --muted: #66727f; --line: #e3e8ee;
+    --accent: #2563eb; --accent-ink: #ffffff;
+    --wa-bg: #eceff3; --wa-out: #d9fdd3; --wa-in: #ffffff; --wa-head: #f3f5f8; --tick: #8696a0; --tick-read: #34a8e6; --hover: #f5f7fa; --sel: #e8eef8;
+    --green: #1a8f4b; --green-bg: #e3f6ea; --amber: #a86300; --amber-bg: #fff1d6;
+    --red: #c0392b; --red-bg: #fde7e4; --blue: #1b5fb8; --blue-bg: #e3eefc; --gray: #56636f; --gray-bg: #e9edf0;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+    --trail: rgba(0,0,0,.06);
+    --radius: 14px; --side: 248px; --hh: 56px;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f141a; --card: #161d25; --text: #e6ebf1; --muted: #8b97a5; --line: #26303b;
+    --accent: #6ea8ff; --accent-ink: #0b1220;
+    --wa-bg: #10161d; --wa-out: #005c4b; --wa-in: #212b36; --wa-head: #1c2530; --tick: #8b97a5; --tick-read: #53bdeb; --hover: #1c2530; --sel: #243245;
+    --green: #4ccf86; --green-bg: #12301f; --amber: #f0b44c; --amber-bg: #38280d;
+    --red: #ff7b6b; --red-bg: #3b1814; --blue: #7db4ff; --blue-bg: #12283f; --gray: #a5b2bd; --gray-bg: #222c37;
+    --shadow: none; --trail: rgba(255,255,255,.07);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; }
+  .hide { display: none !important; }
+
+  /* ---------- shell: hamburger sidebar ---------- */
+  #sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; width: var(--side); z-index: 40; background: var(--card); border-right: 1px solid var(--line);
+    transform: translateX(-100%); transition: transform .2s ease; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top);
+  }
+  #scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 35; display: none; }
+  body.menu-open #sidebar { transform: none; }
+  body.menu-open #scrim { display: block; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 14px 16px; height: var(--hh); border-bottom: 1px solid var(--line); font-weight: 800; font-size: 17px; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 15px; font-weight: 800; }
+  #menu { list-style: none; margin: 0; padding: 8px; display: grid; gap: 2px; flex: 1; overflow-y: auto; align-content: start; }
+  #menu button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 0; background: none; border-radius: 10px; cursor: pointer; text-align: left; font-size: 15px; color: var(--text); }
+  #menu button:hover { background: var(--hover); }
+  #menu button[aria-current="page"] { background: var(--sel); font-weight: 700; color: var(--accent); }
+  #menu .ico { width: 22px; text-align: center; font-size: 18px; opacity: .9; }
+  #menu .lbl { flex: 1; }
+  #menu .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); display: none; }
+  #menu .dot.on { display: block; }
+  .sep { height: 1px; background: var(--line); margin: 6px 4px; }
+  .side-foot { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: 13px; }
+  .side-foot .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  .content { min-width: 0; min-height: 100dvh; display: flex; flex-direction: column; }
+  @media (min-width: 900px) {
+    body:not(.collapsed) #sidebar { transform: none; }
+    body:not(.collapsed) .content { margin-left: var(--side); }
+    #scrim { display: none !important; }
+  }
+  header {
+    position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); height: calc(var(--hh) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 12px 0; display: flex; align-items: center; gap: 10px;
+  }
+  #burger { width: 42px; height: 42px; border: 0; background: none; border-radius: 10px; cursor: pointer; display: grid; place-items: center; font-size: 22px; }
+  #burger:hover { background: var(--hover); }
+  header h1 { font-size: 17px; margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #numSel { max-width: 200px; padding: 4px 8px; border-radius: 999px; font-weight: 600; }
+  #numList .nrow { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  /* #numList .nrow .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } */
+  #numList .nrow .nm {flex: 0 0 100%; font-size: 12px; font-weight: 700; color: var(--blue);/*color: var(--muted);*/
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;}
+  #apiKeyList .krow, #apiHookList .hrow { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  #apiKeyList .krow .nm, #apiHookList .hrow .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .newkey { display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: var(--chip, #f2f4f7); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 6px 0; }
+  .newkey .secval { flex: 1; min-width: 0; font-family: monospace; word-break: break-all; user-select: all; }
+  .newkey .btn { flex: none; }
+  #dlgApi h4 { display: flex; align-items: center; gap: 8px; }
+  #dlgApi h4::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  @media (max-width: 520px) { #livePill { display: none; } }
+  .tone-green { color: var(--green); background: var(--green-bg); }
+  .tone-amber { color: var(--amber); background: var(--amber-bg); }
+  .tone-red { color: var(--red); background: var(--red-bg); }
+  .tone-blue { color: var(--blue); background: var(--blue-bg); }
+  .tone-gray { color: var(--gray); background: var(--gray-bg); }
+  .tone-amber.pill::before, .tone-blue.pill::before { animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+
+  main { padding: 16px; width: 100%; max-width: 1100px; margin: 0 auto; flex: 1; }
+  main.flush { padding: 0; max-width: none; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .grid { display: grid; gap: 16px; }
+  @media (min-width: 980px) { .grid.two { grid-template-columns: 1.1fr 1fr; align-items: start; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card h2 .grow { flex: 1; }
+  .stack { display: grid; gap: 16px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; word-break: break-word; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  button.btn { font-weight: 600; font-size: 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); padding: 10px 14px; cursor: pointer; min-height: 42px; }
+  button.btn:hover:not(:disabled) { border-color: var(--accent); }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button.btn.danger { color: var(--red); }
+  button.btn:disabled { opacity: .45; cursor: not-allowed; }
+  button.btn.small { padding: 6px 10px; min-height: 34px; font-size: 13px; }
+
+  .comps { display: grid; gap: 10px; margin-bottom: 14px; }
+  .comp { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .comp .nm { font-weight: 700; }
+  .comp .dt { color: var(--muted); font-size: 12.5px; word-break: break-word; }
+  .comp > div:first-child { flex: 1; min-width: 0; }
+
+  .qrbox { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 8px 0; }
+  .qrimg { width: min(280px, 80vw); aspect-ratio: 1; background: #fff; padding: 10px; border-radius: 12px; border: 1px solid var(--line); }
+  .qrimg img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .bigicon { font-size: 56px; line-height: 1; }
+  ol.steps { text-align: left; margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+  .note { background: var(--amber-bg); color: var(--amber); border-radius: 10px; padding: 10px 12px; font-size: 13px; text-align: left; }
+  .note.info { background: var(--blue-bg); color: var(--blue); }
+  .note .btn { margin-top: 8px; }
+  .err { background: var(--red-bg); color: var(--red); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 12px; }
+  .banners { display: grid; gap: 10px; margin-bottom: 16px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  pre { margin: 8px 0 0; padding: 10px; background: var(--bg); border-radius: 8px; overflow: auto; max-height: 260px; font-size: 12px; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  select, input[type=text], input[type=search], input[type=password], input[type=number], input[type=tel], textarea {
+    font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-height: 42px;
+  }
+  input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .feed li { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .feed li:last-child { border-bottom: 0; }
+  .feed .when { color: var(--muted); font-size: 12px; white-space: nowrap; grid-column: 1 / -1; }
+  .badge { font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; border-radius: 6px; padding: 2px 7px; align-self: start; white-space: nowrap; }
+  .feed .msg { word-break: break-word; }
+  .feed li.click { cursor: pointer; }
+  .feed pre { grid-column: 1 / -1; margin: 0; }
+  .empty { color: var(--muted); text-align: center; padding: 28px 8px; }
+
+  .console { background: #0b0f12; color: #cfe3d4; border-radius: 10px; padding: 10px; height: calc(100dvh - 190px); min-height: 300px; overflow: auto; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+  .console .cerr { color: #ff9a8f; }
+  .console .sys { color: #8ab4f8; }
+  .console .ts { color: #5d7280; }
+
+  /* ---------- WhatsApp-Web style chat ---------- */
+  .wa { display: grid; grid-template-columns: 380px minmax(0, 1fr); height: calc(100dvh - var(--hh) - env(safe-area-inset-top)); background: var(--card); }
+  .wa-list { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--card); }
+  .wa-listhead { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--wa-head); height: 56px; }
+  .wa-listhead h2 { margin: 0; font-size: 18px; flex: 1; }
+  .iconbtn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: none; cursor: pointer; display: grid; place-items: center; font-size: 19px; color: var(--muted); }
+  .iconbtn:hover { background: var(--sel); }
+  .wa-search { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .wa-search input { width: 100%; border-radius: 10px; background: var(--wa-head); border-color: transparent; min-height: 38px; }
+  #chatNotice { margin: 8px 12px 0; }
+  #contactList { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+  .ct { display: flex; gap: 12px; padding: 10px 14px; cursor: pointer; align-items: center; border-bottom: 1px solid var(--line); }
+  .ct:hover { background: var(--hover); }
+  .ct.sel { background: var(--sel); }
+  .av { width: 46px; height: 46px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 18px; }
+  .ct-main { flex: 1; min-width: 0; }
+  .ct-top, .ct-bot { display: flex; align-items: center; gap: 8px; }
+  .ct-name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ct-time { font-size: 12px; color: var(--muted); }
+  .ct-time.unread { color: var(--accent); font-weight: 700; }
+  .ct-prev { flex: 1; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 4px; align-items: center; min-width: 0; }
+  .ct-prev span.t { overflow: hidden; text-overflow: ellipsis; }
+  .ub { min-width: 20px; height: 20px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; padding: 0 6px; }
+
+  .wa-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--wa-bg); }
+  .wa-empty { margin: auto; text-align: center; color: var(--muted); padding: 24px; max-width: 420px; }
+  .wa-empty .bigicon { margin-bottom: 8px; }
+  .wa-chat { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .wa-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--wa-head); height: 56px; border-bottom: 1px solid var(--line); }
+  @media (max-width: 600px) { .wa-head { gap: 4px; padding: 8px 6px; } .wa-head .av { display: none; } .wa-head .iconbtn { width: 34px; height: 34px; font-size: 17px; } }
+  .wa-head .who { flex: 1; min-width: 0; cursor: pointer; }
+  .wa-head .nm { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--blue);}
+  .wa-head .sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #backBtn { display: none; }
+  .iconbtn.on { background: var(--sel); color: var(--accent); }
+  .thread { flex: 1; overflow-y: auto; padding: 14px 6% 10px; display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+  .day { align-self: center; background: var(--wa-head); color: var(--muted); font-size: 12px; padding: 4px 12px; border-radius: 8px; margin: 10px 0 6px; box-shadow: var(--shadow); }
+  .msgrow { display: flex; flex-direction: column; }
+  .msgrow.out { align-items: flex-end; }
+  .msgrow.in { align-items: flex-start; }
+  .bubble { max-width: min(78%, 560px); padding: 6px 9px 4px; border-radius: 9px; background: var(--wa-in); box-shadow: 0 1px 0.5px rgba(11,20,26,.13); word-break: break-word; position: relative; }
+  .msgrow.out .bubble { background: var(--wa-out); border-top-right-radius: 2px; }
+  .msgrow.in .bubble { border-top-left-radius: 2px; }
+  .bubble.failed { outline: 1px solid var(--red); }
+  .bubble .who { font-size: 12.5px; font-weight: 700; color: var(--accent); margin-bottom: 1px; }
+  .bubble .txt { white-space: pre-wrap; }
+  .bubble .meta { display: flex; gap: 5px; justify-content: flex-end; align-items: center; font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .bubble .fromphone { font-size: 11px; color: var(--muted); font-style: italic; }
+  .bubble .ferr { font-size: 12.5px; color: var(--red); margin-top: 3px; }
+  .tick { display: inline-flex; align-items: center; color: var(--tick); }
+  .tick.read { color: var(--tick-read); }
+  .tick.fail { color: var(--red); }
+  .infobtn { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 12px; padding: 0 2px; opacity: .8; }
+  .infobtn:hover { opacity: 1; color: var(--accent); }
+  .trail { margin-top: 4px; padding: 6px 8px; border-radius: 8px; background: var(--trail); font-size: 12px; max-width: min(78%, 560px); }
+  .msgrow.out .trail { align-self: flex-end; }
+  .trail .tl { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; padding: 2px 0; align-items: baseline; }
+  .trail .tm { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .trail .kd { font-size: 10px; font-weight: 700; border-radius: 4px; padding: 0 5px; text-transform: uppercase; }
+  .trail pre { max-height: 180px; }
+  .wa-composer { display: flex; align-items: flex-end; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--wa-head); }
+  .wa-composer textarea { flex: 1; resize: none; border-radius: 22px; padding: 10px 16px; min-height: 42px; max-height: 140px; line-height: 1.4; border-color: transparent; background: var(--card); }
+  .attach { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 22px; cursor: pointer; flex: none; }
+  .attach:disabled { opacity: .4; cursor: not-allowed; }
+  .bubble img.pic { display: block; max-width: 100%; max-height: 320px; border-radius: 6px; cursor: zoom-in; margin-bottom: 4px; background: var(--line); }
+  .bubble .prevnote, .bubble .ph { font-size: 11.5px; color: var(--muted); font-style: italic; }
+  #dlgPic img { display: block; max-width: 100%; max-height: 50vh; margin: 8px auto; border-radius: 6px; }
+  #dlgView {padding: 0; background: #000; position: relative; }
+  /* #dlgView { padding: 6px; position: relative; } */
+  /* #dlgView { max-width: auto; width: auto; background: #fff; padding: 6px; position: relative; } */
+  #viewClose { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(0,0,0,.55); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; z-index: 1; }
+  #viewClose:hover { background: rgba(0,0,0,.75); }
+  #dlgView img { display: block; max-width: 90vw; max-height: 90vh; }
+  /* #dlgView img { display: block; max-width: 92vw; max-height: 86vh; } */
+  .sendbtn {  width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; cursor: pointer; flex: none; }
+  .sendbtn:disabled { opacity: .4; cursor: not-allowed; }
+  .cant { padding: 12px 16px; background: var(--wa-head); color: var(--muted); font-size: 13px; text-align: center; }
+
+  @media (max-width: 760px) {
+    .wa { grid-template-columns: 1fr; }
+    .wa .wa-pane { display: none; }
+    .wa.open .wa-list { display: none; }
+    .wa.open .wa-pane { display: flex; }
+    #backBtn { display: grid; }
+    .thread { padding: 12px 10px 8px; }
+    .bubble { max-width: 88%; }
+  }
+
+  .phone-input { display: flex; align-items: stretch; flex: 1; min-width: 200px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .phone-input:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .phone-input .cc { padding: 0 12px; display: flex; align-items: center; background: var(--gray-bg); color: var(--muted); border-right: 1px solid var(--line); font-weight: 600; user-select: none; }
+  .phone-input input { flex: 1; min-width: 0; border: 0; border-radius: 0; outline: 0; }
+  .hint { font-size: 13px; min-height: 20px; margin-top: 8px; }
+  .hint.ok { color: var(--green); }
+  .hint.bad { color: var(--red); }
+
+  /* settings */
+  .field { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .field:last-child { border-bottom: 0; }
+  .field label.lbl { font-weight: 600; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .field .help { color: var(--muted); font-size: 12.5px; }
+  .field .ferr { color: var(--red); font-size: 13px; font-weight: 600; }
+  .field input[type=text], .field input[type=password], .field input[type=number] { width: 100%; max-width: 520px; }
+  .field .inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .field .inline input { flex: 1; min-width: 180px; }
+  .tag { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 6px; }
+  .field.missing { background: var(--amber-bg); margin: 0 -10px; padding: 12px 10px; border-radius: 10px; }
+  .sw { display: flex; gap: 10px; align-items: center; min-height: 36px; }
+  .sw input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .savebar { position: sticky; bottom: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; box-shadow: 0 -2px 10px rgba(0,0,0,.08); margin-top: 16px; }
+  .savebar .grow { flex: 1; min-width: 150px; }
+
+  #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom)); background: #1f2a33; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 60; max-width: 90vw; }
+  #toast.show { opacity: 1; }
+
+  /* dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--text); max-width: 440px; width: calc(100% - 32px); padding: 18px; } */
+  dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--text); max-width: min(92vw, 900px); padding: 18px; }
+  dialog#dlgView { border: none; border-radius: var(--radius); padding: 0px; box-shadow: 0 10px 40px rgba(0,0,0,.25); max-width: 92vw;}
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h3 { margin: 0 0 6px; }
+  dialog .btns { justify-content: flex-end; }
+  dialog input[type=text] { width: 100%; }
+</style>
+</head>
+<body>
+
+<aside id="sidebar" aria-label="Main menu">
+  <div class="brand"><span class="logo">W</span><span>DigiCN WACP</span></div>
+  <ul id="menu">
+    <li><button data-tab="dash"><span class="ico">&#9673;</span><span class="lbl">Dashboard</span><span class="dot" id="dotDash"></span></button></li>
+    <li><button data-tab="chat"><span class="ico">&#128172;</span><span class="lbl">Chat</span><span class="dot" id="dotChat"></span></button></li>
+    <li><button data-tab="webhook"><span class="ico">&#8645;</span><span class="lbl">Webhook</span></button></li>
+    <li class="sep" aria-hidden="true"></li>
+    <li><button data-tab="activity"><span class="ico">&#9776;</span><span class="lbl">App log</span></button></li>
+    <li><button data-tab="syslog"><span class="ico">&#128220;</span><span class="lbl">System log</span></button></li>
+    <li><button data-tab="console"><span class="ico">&gt;_</span><span class="lbl">Terminal</span></button></li>
+    <li class="sep" aria-hidden="true"></li>
+    <li><button data-tab="settings"><span class="ico">&#9881;</span><span class="lbl">Settings</span><span class="dot" id="dotSet"></span></button></li>
+  </ul>
+  <div class="side-foot">
+    <div class="row"><span class="muted">Server</span><span id="sfServer" class="pill tone-gray">…</span></div>
+    <div class="row"><span class="muted">Send queue</span><span id="sfQueue" class="pill tone-gray">Idle</span></div>
+    <div class="row"><span class="muted">Webhook</span><span id="sfWebhook" class="pill tone-gray">…</span></div>
+    <div class="row"><span class="muted">Theme</span><button class="btn small" id="btnTheme" type="button">Light</button></div>
+  </div>
+</aside>
+<div id="scrim"></div>
+
+<div class="content">
+  <header>
+    <button id="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <h1 id="viewTitle">Dashboard</h1>
+    <select id="numSel" aria-label="WhatsApp number" title="Choose which WhatsApp number you are working with"></select>
+    <button class="iconbtn" id="btnNums" title="Manage numbers" aria-label="Manage numbers">&#9881;</button>
+    <span id="livePill" class="pill tone-gray" title="Live connection to the Dashboard">Connecting</span>
+    <span id="statusPill" class="pill tone-gray" title="WhatsApp Server status">…</span>
+  </header>
+
+  <main id="main">
+    <!-- ============ DASHBOARD ============ -->
+    <section id="view-dash" class="view active">
+      <div id="banners" class="banners"></div>
+      <div class="grid two">
+        <div class="card">
+          <h2>DigiCN WACP status</h2>
+          <div class="comps">
+            <div class="comp"><div><div class="nm">Server</div><div class="dt" id="c-server-dt">—</div></div><span class="pill tone-gray" id="c-server-pill">…</span></div>
+            <div class="comp"><div><div class="nm">Webhook</div><div class="dt" id="c-webhook-dt">—</div></div><span class="pill tone-gray" id="c-webhook-pill">…</span></div>
+            <div class="comp"><div><div class="nm">Dashboard</div><div class="dt" id="c-dash-dt">—</div></div><span class="pill tone-green">Running</span></div>
+          </div>
+          <dl>
+            <dt>Session</dt><dd id="d-session" class="mono">—</dd>
+            <dt>Server API</dt><dd id="d-url" class="mono">—</dd>
+            <dt>Process</dt><dd id="d-proc">—</dd>
+            <dt>Uptime</dt><dd id="d-uptime">—</dd>
+            <dt>QR codes shown</dt><dd id="d-qrcount">0</dd>
+          </dl>
+          <div id="d-error" class="err hide"></div>
+          <div id="d-external" class="note hide" style="margin-top:12px">The Server is running outside this Dashboard, so Start/Stop are disabled. Stop it in its own window to manage it here.</div>
+          <div class="btns">
+            <button class="btn primary" id="btnStart">Start Server</button>
+            <button class="btn" id="btnStop">Stop</button>
+            <button class="btn" id="btnRestart">Restart</button>
+            <button class="btn danger" id="btnReset">Reset login</button>
+          </div>
+          <details style="margin-top:14px"><summary>Server health details</summary><pre id="d-health" class="mono">—</pre></details>
+        </div>
+        <div class="card"><h2>WhatsApp login</h2><div id="qrbox" class="qrbox"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ CHAT (WhatsApp Web style) ============ -->
+    <section id="view-chat" class="view">
+      <div class="wa" id="wa">
+        <div class="wa-list">
+          <div class="wa-listhead">
+            <h2>Chats</h2>
+            <span id="modePill" class="pill tone-gray" style="font-size:12px" title="Change in Settings → Mobile numbers"></span>
+            <button class="iconbtn" id="btnNew" title="New chat" aria-label="New chat">&#10133;</button>
+            <button class="iconbtn" id="btnClearChats" title="Clear all chat history" aria-label="Clear history">&#128465;</button>
+          </div>
+          <div class="wa-search"><input id="chatSearch" type="search" placeholder="Search or type a number" autocomplete="off" aria-label="Search chats"></div>
+          <div id="chatNotice" class="note hide"></div>
+          <ul id="contactList"></ul>
+        </div>
+        <div class="wa-pane">
+          <div class="wa-empty" id="waEmpty"><div class="bigicon">&#128172;</div><strong>DigiCN WACP Chat</strong><p class="small">Pick a chat on the left or start a new one. Messages show ticks like WhatsApp: one grey tick = sent, two grey = delivered, two blue = read. Press &#9432; on any message to see exactly what the API and the Webhook reported.</p></div>
+          <div class="wa-chat hide" id="waChat">
+            <div class="wa-head">
+              <button class="iconbtn" id="backBtn" aria-label="Back">&#8592;</button>
+              <div class="av" id="headAv"></div>
+              <div class="who" id="headWho" title="Click to rename"><div class="nm" id="headName"></div><div class="sub" id="headSub"></div></div>
+              <button class="iconbtn" id="btnTrail" title="Show API &amp; webhook trail on every message" aria-label="Toggle trail">&#128269;</button>
+              <button class="iconbtn" id="btnDl" title="Download chat log (JSON, with API &amp; webhook details - can be loaded back)" aria-label="Download chat log">&#11015;</button>
+              <button class="iconbtn" id="btnDlTxt" title="Download chat as plain text" aria-label="Download chat as text">&#128196;</button>
+              <button class="iconbtn" id="btnLoad" title="Load a chat log file into this chat" aria-label="Load chat log">&#11014;</button>
+              <button class="iconbtn" id="btnClear" title="Clear this chat" aria-label="Clear this chat">&#128465;</button>
+              <input type="file" id="fileLoad" accept=".json,application/json" class="hide">
+            </div>
+            <div class="thread" id="thread" aria-live="polite"></div>
+            <div class="cant hide" id="cantSend"></div>
+            <form class="wa-composer" id="composer">
+              <!-- <button class="attach" id="btnAttach" type="button" title="Send a picture" aria-label="Attach picture">&#128206;</button> -->
+              <button class="attach" id="btnAttach" type="button" title="Send a picture" aria-label="Attach picture" style="border:1px solid;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+</svg></button>
+              <input type="file" id="filePic" accept="image/jpeg,image/png,image/webp,image/gif" class="hide">
+              <textarea id="msg" rows="1" placeholder="Type a message" maxlength="4096" aria-label="Message"></textarea>
+              <button class="sendbtn" id="btnSend" type="submit" aria-label="Send">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M1.1 21.8 23 12 1.1 2.2 1 9.8l15.7 2.2L1 14.2z"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WEBHOOK ============ -->
+    <section id="view-webhook" class="view">
+      <div class="stack">
+        <div class="card">
+          <h2><span class="grow">DigiCN WACP Webhook</span><span id="wh-pill" class="pill tone-gray">…</span></h2>
+          <dl>
+            <dt>Listening on</dt><dd id="wh-listen" class="mono">—</dd>
+            <dt>Server sends to</dt><dd id="wh-target" class="mono">—</dd>
+            <dt>Events</dt><dd id="wh-events" class="mono">—</dd>
+            <dt>Secret</dt><dd id="wh-secret">—</dd>
+            <dt>Received</dt><dd id="wh-count">—</dd>
+            <dt>Last event</dt><dd id="wh-last">—</dd>
+          </dl>
+          <div id="wh-error" class="err hide"></div>
+          <div class="btns">
+            <button class="btn primary" id="btnWhTest">Send test event</button>
+            <button class="btn" id="btnWhRestart">Restart Webhook</button>
+            <button class="btn" id="btnWhStop">Stop</button>
+          </div>
+          <p class="muted small" style="margin:12px 0 0">The Server only reads webhook settings when it starts, so after changing the secret, port or events, restart the Server too.</p>
+        </div>
+        <div class="card">
+          <h2>Received events</h2>
+          <div class="toolbar">
+            <select id="whFilter" aria-label="Filter events"><option value="">All events</option></select>
+            <button class="btn small" id="btnWhRefresh">Refresh</button>
+            <button class="btn small danger" id="btnWhClear">Clear</button>
+          </div>
+          <ul id="whFeed" class="feed"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APP LOG ============ -->
+    <section id="view-activity" class="view">
+      <div class="card">
+        <h2>App Log <span class="muted small">login, session, server and settings events</span></h2>
+        <div class="toolbar">
+          <select id="actFilter" aria-label="Filter">
+            <option value="all">All events</option>
+            <option value="login">Login &amp; session</option>
+            <option value="process">Server &amp; settings</option>
+            <option value="webhook">Webhook &amp; incoming</option>
+            <option value="send">Messages sent</option>
+          </select>
+          <button class="btn small" id="btnActRefresh">Refresh</button>
+          <button class="btn small" id="btnActExport">Export</button>
+          <button class="btn small danger" id="btnActClear">Clear</button>
+        </div>
+        <ul id="feed" class="feed"></ul>
+      </div>
+    </section>
+
+    <!-- ============ SYSTEM LOG ============ -->
+    <section id="view-syslog" class="view">
+      <div class="card">
+        <h2>System Log <span class="muted small" id="sysKeep"></span></h2>
+        <div class="toolbar">
+          <select id="sysSource" aria-label="Source">
+            <option value="">All Sources</option><option value="api">API calls</option><option value="webhook">Webhook</option>
+            <option value="session">Login &amp; session</option><option value="server">Server</option><option value="settings">Settings</option><option value="system">System</option>
+          </select>
+          <select id="sysLevel" aria-label="Level"><option value="">All levels</option><option value="error">Errors</option><option value="warn">Warnings</option><option value="info">Info</option></select>
+          <input id="sysQ" type="search" placeholder="Search…" aria-label="Search log" style="flex:1;min-width:140px">
+          <button class="btn small" id="btnSysRefresh">Refresh</button>
+          <button class="btn small" id="btnSysExport">Export</button>
+          <button class="btn small danger" id="btnSysClear">Clear</button>
+        </div>
+        <ul id="sysFeed" class="feed"></ul>
+      </div>
+    </section>
+
+    <!-- ============ TERMINAL ============ -->
+    <section id="view-console" class="view">
+      <div class="card">
+        <h2><span class="grow">Terminal <span class="muted small">live output of the Server</span></span>
+          <label class="small muted"><input type="checkbox" id="autoScroll" checked> auto-scroll</label>
+          <button class="btn small" id="btnConCopy">Copy</button></h2>
+        <div id="console" class="console" tabindex="0" aria-label="Terminal output"></div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="view-settings" class="view">
+      <div id="settingsTop" class="banners"></div>
+      <div id="settingsForm" class="stack"></div>
+      <div class="savebar hide" id="savebar">
+        <span class="grow muted" id="saveInfo">No changes</span>
+        <button class="btn" id="btnDiscard">Discard</button>
+        <button class="btn primary" id="btnSave">Save settings</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" role="status"></div>
+
+<dialog id="dlg"><h3 id="dlgTitle"></h3><p id="dlgText" class="muted"></p>
+  <div class="btns"><button class="btn" id="dlgNo">Cancel</button><button class="btn primary" id="dlgYes">OK</button></div></dialog>
+
+<dialog id="dlgNew"><h3>New chat</h3>
+  <div class="row" style="display:flex;gap:8px">
+    <div class="phone-input"><span class="cc" id="ccNew">+91</span><input id="newTo" type="tel" inputmode="tel" autocomplete="off" maxlength="20" aria-label="Mobile number"></div>
+  </div>
+  <div class="hint" id="newHint"></div>
+  <div class="btns"><button class="btn" id="newCancel">Cancel</button><button class="btn primary" id="newGo" disabled>Start chat</button></div></dialog>
+
+<dialog id="dlgName"><h3>Contact name</h3><p class="muted small" id="nameFor"></p>
+  <input id="nameIn" type="text" maxlength="60" placeholder="Name (leave empty to remove)" autocomplete="off">
+  <div class="btns"><button class="btn" id="nameCancel">Cancel</button><button class="btn primary" id="nameSave">Save</button></div></dialog>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+  const PHASES = {
+    stopped: { label: 'Stopped', tone: 'gray' }, starting: { label: 'Starting…', tone: 'amber' }, connecting: { label: 'Connecting…', tone: 'amber' },
+    waiting_qr: { label: 'Scan QR to log in', tone: 'blue' }, ready: { label: 'Connected', tone: 'green' }, disconnected: { label: 'Disconnected', tone: 'red' },
+    crashed: { label: 'Crashed', tone: 'red' }, stopping: { label: 'Stopping…', tone: 'amber' },
+  };
+  const LEVEL_TONE = { info: 'gray', success: 'green', warn: 'amber', error: 'red' };
+  const VIEWS = { dash: 'Dashboard', chat: 'Chat', webhook: 'Webhook', activity: 'App log', syslog: 'System log', console: 'Terminal', settings: 'Settings' };
+  const TABS = Object.keys(VIEWS);
+
+  let S = null, lastQrVersion = -1, qrUrl = null, sseOpen = false, currentTab = 'dash';
+
+  // ---------- helpers ----------
+  // Which number THIS tab is showing. The URL (?number=...), not localStorage, is the source of truth once
+  // a tab has loaded: two tabs of the same browser share localStorage, so if that alone decided it, switching
+  // the number in one tab could silently switch every other open tab too, the next time it reloaded. Instead,
+  // localStorage only supplies the default for a brand-new tab that has no ?number= of its own yet; as soon as
+  // a tab resolves its number, it writes that choice into ITS OWN address bar, so a reload or a duplicated tab
+  // stays pinned to it regardless of what any other tab does afterwards.
+  let NUM = 'main';
+  try {
+    const fromUrl = new URLSearchParams(location.search).get('number');
+    NUM = fromUrl || localStorage.getItem('wacp.number') || 'main';
+  } catch { /* storage blocked */ }
+  function pinNumberToThisTab(id) {
+    NUM = id;
+    try { localStorage.setItem('wacp.number', id); } catch { /* storage blocked */ }
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('number', id);
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch { /* ok, URL just won't reflect it */ }
+  }
+  pinNumberToThisTab(NUM);
+  /** every call that works on one WhatsApp number carries ?number=<id> */
+  const withNum = (p) => (NUM === 'main' || !p.startsWith('/api/') || /^\/api\/(numbers|settings)/.test(p) ? p : p + (p.includes('?') ? '&' : '?') + 'number=' + encodeURIComponent(NUM));
+  const mine = (x) => (x.number || 'main') === NUM;
+  async function api(path, method = 'GET', body) {
+    try {
+      const res = await fetch(withNum(path), { method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+      const data = await res.json().catch(() => ({}));
+      return { httpOk: res.ok, ...data };
+    } catch { return { httpOk: false, ok: false, error: 'Cannot reach the Dashboard. Is it still running?' }; }
+  }
+  let toastTimer;
+  function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4000); }
+  function confirmDlg(title, text, ok = 'OK') {
+    return new Promise((resolve) => {
+      const d = $('#dlg'); $('#dlgTitle').textContent = title; $('#dlgText').textContent = text; $('#dlgYes').textContent = ok;
+      const done = (v) => { d.close(); $('#dlgYes').onclick = $('#dlgNo').onclick = null; resolve(v); };
+      $('#dlgYes').onclick = () => done(true); $('#dlgNo').onclick = () => done(false); d.showModal();
+    });
+  }
+  const fmtTime = (iso) => new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'medium' });
+  const hm = (iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const hms = (iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  function dayLabel(iso) {
+    const d = new Date(iso), diff = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000);
+    return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: diff > 300 ? 'numeric' : undefined });
+  }
+  function listTime(iso) {
+    const diff = Math.round((startOfDay(new Date()) - startOfDay(new Date(iso))) / 86400000);
+    return diff === 0 ? hm(iso) : diff === 1 ? 'Yesterday' : new Date(iso).toLocaleDateString([], { day: '2-digit', month: '2-digit', year: '2-digit' });
+  }
+  const ago = (iso) => { if (!iso) return 'never'; const s = Math.max(0, Math.floor((Date.now() - new Date(iso)) / 1000)); return s < 60 ? s + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : fmtTime(iso); };
+  function fmtDur(s) {
+    if (s == null) return '—';
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    return (d ? d + 'd ' : '') + (h || d ? h + 'h ' : '') + (m || h || d ? m + 'm ' : '') + sec + 's';
+  }
+  const setPill = (node, text, tone) => { node.textContent = text; node.className = 'pill tone-' + tone; };
+  const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+  const digits = (s) => String(s || '').replace(/\D/g, '');
+
+  // ---------- theme (light by default) ----------
+  function applyTheme(t) {
+    if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+    $('#btnTheme').textContent = t === 'dark' ? 'Dark' : 'Light';
+    store.set('wacp.theme', t);
+  }
+  $('#btnTheme').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  applyTheme(store.get('wacp.theme') === 'dark' ? 'dark' : 'light');
+
+  // ---------- sidebar / navigation ----------
+  const wide = () => window.matchMedia('(min-width: 900px)').matches;
+  function setMenu(open) {
+    if (wide()) { document.body.classList.toggle('collapsed', !open); store.set('wacp.menu', open ? 'open' : 'closed'); }
+    else document.body.classList.toggle('menu-open', open);
+    $('#burger').setAttribute('aria-expanded', String(open));
+  }
+  const menuIsOpen = () => (wide() ? !document.body.classList.contains('collapsed') : document.body.classList.contains('menu-open'));
+  $('#burger').onclick = () => setMenu(!menuIsOpen());
+  $('#scrim').onclick = () => setMenu(false);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !wide()) setMenu(false); });
+  if (store.get('wacp.menu') === 'closed') document.body.classList.add('collapsed');
+
+  function showTab(name) {
+    if (!TABS.includes(name)) name = 'dash';
+    currentTab = name;
+    document.querySelectorAll('#menu button').forEach((b) => { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+    $('#viewTitle').textContent = VIEWS[name];
+    $('#main').classList.toggle('flush', name === 'chat');
+    if (!wide()) setMenu(false);
+    if (name === 'activity') loadActivity();
+    if (name === 'chat') { $('#dotChat').classList.remove('on'); loadList(); if (curId) reloadCur(); }
+    if (name === 'webhook') loadWebhookEvents();
+    if (name === 'syslog') loadSys();
+    if (name === 'console') scrollConsole(true);
+    if (name === 'settings') loadSettings();
+    try { history.replaceState(null, '', '#' + name); } catch {}
+  }
+  document.querySelectorAll('#menu button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+  // ---------- state ----------
+  // ---------- numbers ----------
+  let NUMS = [];
+  function renderNumbers(list) {
+    if (!Array.isArray(list)) return;
+    NUMS = list;
+    if (!NUMS.some((n) => n.id === NUM) && NUMS.length) { pinNumberToThisTab(NUMS[0].id); location.reload(); return; }
+    const sel = $('#numSel'); sel.replaceChildren();
+    for (const n of NUMS) { const o = el('option', null, n.label); o.value = n.id; if (n.id === NUM) o.selected = true; sel.append(o); }
+    sel.classList.toggle('hide', NUMS.length < 2);
+    const box = $('#numList');
+    if (box) { box.replaceChildren(); for (const n of NUMS) {
+      const row = el('div', 'nrow'); row.append(el('span', 'nm', n.label + '  (' + n.id + ')'), el('span', 'muted small', (PHASES[n.phase] || PHASES.stopped).label));
+      const rn = el('button', 'btn small', 'Rename'); rn.onclick = async () => { const v = prompt('New name for this number', n.label); if (v === null) return; const r = await api('/api/numbers/rename', 'POST', { id: n.id, label: v }); if (r.error) toast(r.error); else refreshNums(); };
+      const ak = el('button', 'btn small', 'API'); ak.onclick = () => openApiDlg(n);
+      const lk = el('button', 'btn small', 'Licence'); lk.onclick = () => openLicenseFor(n.id, n.label);
+      row.append(rn, ak, lk);
+      if (!n.isMain) { const rm = el('button', 'btn small danger', 'Remove'); rm.onclick = async () => { if (!(await confirmDlg('Remove “' + n.label + '”?', 'It is stopped and taken off the list. Its saved chats stay on disk in a renamed folder; nothing is deleted.', 'Remove'))) return; const r = await api('/api/numbers?id=' + encodeURIComponent(n.id), 'DELETE'); if (r.error) toast(r.error); else refreshNums(); }; row.append(rm); }
+      box.append(row);
+    } }
+  }
+  async function refreshNums() { const r = await api('/api/numbers'); renderNumbers(r.numbers); }
+  let licenseNumId = null;
+  async function openLicenseFor(id, label) {
+    licenseNumId = id;
+    $('#numLicense').value = '';
+    const r = await api('/api/numbers/license?id=' + encodeURIComponent(id));
+    $('#numLicenseNote').textContent = (label ? label + ': ' : '') + (r.configured ? 'a licence key is saved for this number.' : 'no licence key saved yet.');
+  }
+  $('#numLicenseSave').onclick = async () => {
+    if (!licenseNumId) return toast('Pick a number first (its row above).');
+    const r = await api('/api/numbers/license', 'POST', { id: licenseNumId, licenseKey: $('#numLicense').value });
+    if (r.error) return toast(r.error);
+    $('#numLicense').value = '';
+    toast(r.configured ? 'Licence key saved.' : 'Licence key cleared.');
+    $('#numLicenseNote').textContent = r.configured ? 'a licence key is saved for this number.' : 'no licence key saved yet.';
+  };
+  $('#numSel').onchange = (e) => { pinNumberToThisTab(e.target.value); location.reload(); };
+  $('#btnNums').onclick = () => { refreshNums(); $('#dlgNums').showModal(); };
+  $('#numClose').onclick = () => $('#dlgNums').close();
+  $('#viewClose').onclick = () => $('#dlgView').close();
+  $('#numAdd').onclick = async () => {
+    const label = $('#numLabel').value.trim(); let id = $('#numId').value.trim().toLowerCase();
+    if (!id) id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+    const r = await api('/api/numbers', 'POST', { id, label });
+    if (r.error) return toast(r.error);
+    $('#numLabel').value = ''; $('#numId').value = ''; toast('Number added. Choose it in the list, then Start the Server and scan its QR code.'); refreshNums();
+  };
+
+  // ---------- API keys & outbound webhooks (per number) ----------
+  let apiNumId = null;
+  async function openApiDlg(n) {
+    apiNumId = n.id;
+    $('#apiNumLabel').textContent = '\u2014 ' + n.label;
+    $('#apiKeyLabel').value = ''; $('#hookUrl').value = ''; $('#hookLabel').value = '';
+    await refreshKeys(); await refreshHooks(); await refreshClientAccess();
+    $('#dlgApi').showModal();
+  }
+  $('#apiClose').onclick = () => $('#dlgApi').close();
+  function copyBtn(text) {
+    const b = el('button', 'btn small', 'Copy');
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(text); b.textContent = 'Copied!'; setTimeout(() => (b.textContent = 'Copy'), 1200); }
+      catch { toast('Could not copy automatically — select the text and copy it manually.'); }
+    };
+    return b;
+  }
+  function secretBox(value) {
+    const wrap = el('div', 'newkey');
+    wrap.append(el('span', 'secval', value), copyBtn(value));
+    return wrap;
+  }
+  async function refreshKeys() {
+    const r = await api('/api/numbers/keys?id=' + encodeURIComponent(apiNumId));
+    const box = $('#apiKeyList'); box.replaceChildren();
+    for (const k of (r.keys || [])) {
+      const row = el('div', 'krow');
+      row.append(el('span', 'nm', k.label + (k.lastUsedAt ? '' : '  (never used)')));
+      const rm = el('button', 'btn small danger', 'Revoke'); rm.onclick = async () => { if (!(await confirmDlg('Revoke "' + k.label + '"?', 'Anything still using this key will stop working immediately.', 'Revoke'))) return; const d = await api('/api/numbers/keys?id=' + encodeURIComponent(apiNumId) + '&keyId=' + encodeURIComponent(k.id), 'DELETE'); if (d.error) toast(d.error); else refreshKeys(); };
+      row.append(rm);
+      box.append(row);
+    }
+    if (!r.keys || !r.keys.length) box.append(el('p', 'muted small', 'No API keys yet.'));
+  }
+  $('#apiKeyAdd').onclick = async () => {
+    const label = $('#apiKeyLabel').value.trim();
+    const r = await api('/api/numbers/keys', 'POST', { id: apiNumId, label });
+    if (r.error) return toast(r.error);
+    $('#apiKeyLabel').value = '';
+    toast('Key created \u2014 copy it now, it will not be shown again.');
+    await refreshKeys();
+    $('#apiKeyList').prepend(secretBox(r.key));
+  };
+  async function refreshHooks() {
+    const r = await api('/api/numbers/outbound?id=' + encodeURIComponent(apiNumId));
+    const box = $('#apiHookList'); box.replaceChildren();
+    for (const h of (r.hooks || [])) {
+      const row = el('div', 'hrow');
+      const status = h.lastStatus ? ' \u00b7 last: ' + h.lastStatus + (h.lastAt ? ' ' + new Date(h.lastAt).toLocaleString() : '') : '';
+      row.append(el('span', 'nm', h.label + '  ' + h.url + status));
+      const sec = el('button', 'btn small', 'Show secret');
+      sec.onclick = () => { sec.remove(); row.insertAdjacentElement('afterend', secretBox(h.secret)); };
+      row.append(sec);
+      const rm = el('button', 'btn small danger', 'Remove'); rm.onclick = async () => { const d = await api('/api/numbers/outbound?id=' + encodeURIComponent(apiNumId) + '&hookId=' + encodeURIComponent(h.id), 'DELETE'); if (d.error) toast(d.error); else refreshHooks(); };
+      row.append(rm);
+      box.append(row);
+    }
+    if (!r.hooks || !r.hooks.length) box.append(el('p', 'muted small', 'No outbound webhooks yet.'));
+  }
+  $('#hookAdd').onclick = async () => {
+    const url = $('#hookUrl').value.trim(), label = $('#hookLabel').value.trim();
+    const events = [$('#hookEvMsg').checked && 'message.received', $('#hookEvAck').checked && 'ack.changed', $('#hookEvMedia').checked && 'media.ready'].filter(Boolean);
+    const r = await api('/api/numbers/outbound', 'POST', { id: apiNumId, url, label, events });
+    if (r.error) return toast(r.error);
+    $('#hookUrl').value = ''; $('#hookLabel').value = '';
+    toast('Webhook added \u2014 copy its secret now for your endpoint\u2019s config.');
+    await refreshHooks();
+    $('#apiHookList').prepend(secretBox(r.hook.secret));
+  };
+
+  // ---------- client view link (per number) ----------
+  let api_hasClientLink = false;
+  async function refreshClientAccess() {
+    const r = await api('/api/numbers/client?id=' + encodeURIComponent(apiNumId));
+    const box = $('#clientAccessBox'); box.replaceChildren();
+    const a = r.access;
+    api_hasClientLink = !!a;
+    $('#clientRevoke').classList.toggle('hide', !a);
+    if (!a) { box.append(el('p', 'muted small', 'No client link yet for this number.')); return; }
+    box.append(secretBox(a.url));
+    const flags = el('div', 'row small muted'); flags.style.cssText = 'gap:14px;margin:8px 0';
+    const mkFlag = (key, label) => {
+      const lab = el('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!a[key];
+      cb.onchange = async () => { const d = await api('/api/numbers/client/flags', 'POST', { id: apiNumId, [key]: cb.checked }); if (d.error) { toast(d.error); cb.checked = !cb.checked; } };
+      lab.append(cb, ' ' + label);
+      return lab;
+    };
+    flags.append(mkFlag('appLog', 'Show App log to client'), mkFlag('systemLog', 'Show System log to client'));
+    box.append(flags);
+    box.append(el('p', 'muted small', 'Created ' + new Date(a.createdAt).toLocaleString() + '. Generating a new link replaces this one immediately.'));
+  }
+  $('#clientGenerate').onclick = async () => {
+    if (api_hasClientLink && !(await confirmDlg('Replace the client link?', 'The previous link (if any) will stop working the moment a new one is generated.', 'Generate'))) return;
+    const r = await api('/api/numbers/client', 'POST', { id: apiNumId });
+    if (r.error) return toast(r.error);
+    toast('Client link generated \u2014 share it with this number\u2019s client.');
+    await refreshClientAccess();
+  };
+  $('#clientRevoke').onclick = async () => {
+    if (!(await confirmDlg('Revoke the client link?', 'The link stops working immediately; the client will need a new one to get back in.', 'Revoke'))) return;
+    const r = await api('/api/numbers/client?id=' + encodeURIComponent(apiNumId), 'DELETE');
+    if (r.error) return toast(r.error);
+    await refreshClientAccess();
+  };
+
+  function renderState(s) {
+    S = s;
+    renderNumbers(s.numbers);
+    const sv = s.server, wh = s.webhook;
+    const p = PHASES[sv.phase] || PHASES.stopped;
+    setPill($('#statusPill'), p.label, p.tone);
+    setPill($('#sfServer'), p.label, p.tone);
+    document.title = p.label + ' · DigiCN WACP';
+    setPill($('#c-server-pill'), p.label, p.tone);
+    $('#c-server-dt').textContent = sv.baseUrl;
+    let wTone = 'gray', wText = 'Stopped';
+    if (!wh.enabled) wText = 'Off'; else if (wh.running) { wTone = 'green'; wText = 'Listening'; } else if (wh.lastError) { wTone = 'red'; wText = 'Error'; }
+    setPill($('#c-webhook-pill'), wText, wTone);
+    setPill($('#sfWebhook'), wText, wTone);
+    if (s.queue) setPill($('#sfQueue'), s.queue.waiting ? s.queue.waiting + ' waiting' : 'Idle', s.queue.waiting ? 'amber' : 'gray');
+    $('#c-webhook-dt').textContent = wh.enabled ? wh.listenUrl : 'Turned off in Settings';
+    $('#c-dash-dt').textContent = (s.dashboard.host === '0.0.0.0' ? 'all network addresses' : s.dashboard.host) + ':' + s.dashboard.port + (s.dashboard.auth ? ' · password protected' : ' · no password');
+
+    $('#d-session').textContent = sv.sessionId;
+    $('#d-url').textContent = sv.baseUrl;
+    $('#d-proc').textContent = sv.managed ? 'Started by this Dashboard (pid ' + sv.pid + ')' : (sv.reachable ? 'Running outside this Dashboard' : 'Not running');
+    $('#d-qrcount').textContent = sv.qrCount;
+    $('#d-health').textContent = sv.health ? JSON.stringify(sv.health, null, 2) : 'The Server is not answering.';
+    const err = $('#d-error'); err.classList.toggle('hide', !sv.lastError); err.textContent = sv.lastError || '';
+    const external = sv.reachable && !sv.managed;
+    $('#d-external').classList.toggle('hide', !external);
+
+    const running = sv.managed && !['stopped', 'crashed'].includes(sv.phase);
+    const busy = ['starting', 'stopping'].includes(sv.phase);
+    $('#btnStart').disabled = running || external || sv.phase === 'stopping' || !s.setup.ready;
+    $('#btnStop').disabled = !sv.managed || sv.phase === 'stopping';
+    $('#btnRestart').disabled = !sv.managed || busy;
+    $('#btnReset').disabled = external || sv.phase === 'stopping';
+
+    renderBanners(); renderQr(); renderWebhookCard(); updateChatGate(); updatePhoneUI();
+    $('#dotSet').classList.toggle('on', !s.setup.ready);
+    $('#dotDash').classList.toggle('on', !!(s.pending.server && sv.managed));
+    $('#sysKeep').textContent = 'kept for ' + s.logs.retentionDays + ' day' + (s.logs.retentionDays === 1 ? '' : 's') + ' (Settings → Logs & history)';
+    if (sv.qrVersion !== lastQrVersion) { lastQrVersion = sv.qrVersion; loadQr(); }
+  }
+
+  function renderBanners() {
+    const box = $('#banners'); box.replaceChildren();
+    const s = S;
+    if (!s.setup.ready) {
+      const n = el('div', 'note');
+      n.append(el('strong', null, 'Setup needed. '), document.createTextNode('Please fill in: ' + s.setup.missing.map((m) => m.label).join(', ') + '.'), document.createElement('br'));
+      const b = el('button', 'btn small primary', 'Open Settings'); b.onclick = () => showTab('settings'); n.append(b); box.append(n);
+    }
+    if (s.pending.server && (s.server.managed || s.server.reachable)) {
+      const n = el('div', 'note info');
+      n.append(el('strong', null, 'Settings changed. '), document.createTextNode('Restart the Server to apply them.'), document.createElement('br'));
+      if (s.server.managed) { const b = el('button', 'btn small primary', 'Restart Server now'); b.onclick = () => action('/api/restart', 'Restarting…'); n.append(b); }
+      box.append(n);
+    }
+    if (s.pending.dashboard) box.append(Object.assign(el('div', 'note info'), { textContent: 'Dashboard address or port changed. Close the DigiCN WACP window and start it again to use the new address.' }));
+  }
+
+  setInterval(() => { if (S) $('#d-uptime').textContent = S.server.startedAt ? fmtDur(Math.floor((Date.now() - new Date(S.server.startedAt)) / 1000)) : '—'; }, 1000);
+
+  async function loadQr() { const r = await api('/api/qr'); qrUrl = r.qr || null; renderQr(r.note); }
+  function renderQr(note) {
+    const box = $('#qrbox'); if (!S) return; box.replaceChildren();
+    const s = S.server;
+    if (!S.setup.ready && s.phase === 'stopped') { box.append(el('div', 'bigicon', '🛠️'), el('strong', null, 'Finish setup first'), el('div', 'muted small', 'Fill in the required values in Settings, then press Start Server.')); return; }
+    if (s.phase === 'ready') box.append(el('div', 'bigicon', '✅'), el('strong', null, 'WhatsApp is linked'), el('div', 'muted small', 'The session is active. You can send and receive messages in the Chat menu.'));
+    else if (s.phase === 'waiting_qr') {
+      if (qrUrl) {
+        const wrap = el('div', 'qrimg'); const img = new Image(); img.alt = 'WhatsApp login QR code'; img.src = qrUrl; wrap.append(img);
+        const ol = el('ol', 'steps'); ['Open WhatsApp on your phone', 'Tap Settings (or ⋮) → Linked devices', 'Tap Link a device and scan this code'].forEach((t) => ol.append(el('li', null, t)));
+        box.append(wrap, ol, el('div', 'muted small', 'The code refreshes automatically.' + (s.qrUpdatedAt ? ' Updated ' + new Date(s.qrUpdatedAt).toLocaleTimeString() + '.' : '')));
+      } else box.append(el('div', 'bigicon', '⏳'), el('div', 'muted', 'A QR code is required but could not be shown here.'));
+      const n = note || s.qrNote; if (n) box.append(el('div', 'note', n));
+    } else {
+      const msgs = {
+        stopped: ['⏻', 'The Server is not running', 'Press Start Server. If there is no saved session (or it expired), a QR code will appear here.'],
+        crashed: ['⚠️', 'The Server stopped unexpectedly', 'Check the Terminal, then press Start Server.'],
+        starting: ['⏳', 'Starting the Server…', 'The first start can take a minute while the browser engine loads.'],
+        connecting: ['⏳', 'Connecting to WhatsApp…', 'Waiting for a QR code or for the saved session to be restored.'],
+        disconnected: ['📴', 'Connection to WhatsApp lost', 'The Server is still running and will try to reconnect. If it does not, use Restart or Reset login.'],
+        stopping: ['⏳', 'Stopping…', ''],
+      };
+      const m = msgs[s.phase] || msgs.stopped; box.append(el('div', 'bigicon', m[0]), el('strong', null, m[1]), el('div', 'muted small', m[2]));
+    }
+  }
+
+  async function action(path, okText, body) {
+    const r = await api(path, 'POST', body);
+    toast(r.ok ? okText : (r.error || 'Action failed'));
+    if (r.needsSetup) showTab('settings');
+    refreshState();
+  }
+  $('#btnStart').onclick = () => action('/api/start', 'Starting the Server…');
+  $('#btnStop').onclick = async () => { if (await confirmDlg('Stop the Server?', 'Sending and receiving stop until you start it again. Your WhatsApp login is kept.', 'Stop')) action('/api/stop', 'Stopping…'); };
+  $('#btnRestart').onclick = () => action('/api/restart', 'Restarting…');
+  $('#btnReset').onclick = async () => { if (await confirmDlg('Reset WhatsApp login?', 'This stops the Server, deletes this session’s saved login files and starts it again so you can scan a fresh QR code.', 'Reset login')) action('/api/reset-session', 'Login reset – waiting for a new QR', { startAfter: true }); };
+  async function refreshState() { const s = await api('/api/state'); if (s.server) renderState(s); }
+
+  // ---------- webhook ----------
+  function renderWebhookCard() {
+    const w = S.webhook;
+    let tone = 'gray', text = 'Stopped';
+    if (!w.enabled) text = 'Off'; else if (w.running) { tone = 'green'; text = 'Listening'; } else if (w.lastError) { tone = 'red'; text = 'Error'; }
+    setPill($('#wh-pill'), text, tone);
+    $('#wh-listen').textContent = w.listenUrl; $('#wh-target').textContent = w.targetUrl; $('#wh-events').textContent = w.events;
+    $('#wh-secret').textContent = w.secretSet ? 'Set ✓ (sent by the Server as X-Webhook-Secret)' : 'Not set – open Settings';
+    $('#wh-count').textContent = `${w.counters.received} stored · ${w.counters.duplicates} duplicates · ${w.counters.rejected} rejected`;
+    $('#wh-last').textContent = ago(w.lastEventAt);
+    const e = $('#wh-error'); e.classList.toggle('hide', !w.lastError); e.textContent = w.lastError || '';
+    $('#btnWhTest').disabled = !w.running; $('#btnWhStop').disabled = !w.running;
+    $('#btnWhRestart').textContent = w.running ? 'Restart Webhook' : 'Start Webhook';
+  }
+  $('#btnWhTest').onclick = async () => { const r = await api('/api/webhook/test', 'POST'); toast(r.ok ? 'Test event received ✓' : (r.error || 'Test failed')); };
+  $('#btnWhRestart').onclick = async () => { const r = await api('/api/webhook/' + (S.webhook.running ? 'restart' : 'start'), 'POST'); toast(r.ok ? 'Webhook running' : (r.error || 'Failed')); refreshState(); };
+  $('#btnWhStop').onclick = async () => { await api('/api/webhook/stop', 'POST'); toast('Webhook stopped'); refreshState(); };
+
+  let whItems = [];
+  function whRow(e) {
+    const li = el('li', 'click');
+    const tone = e.event === 'message.received' ? 'green' : e.event === 'ack.changed' ? 'blue' : e.event.startsWith('session') ? 'amber' : 'gray';
+    li.append(el('div', 'when', fmtTime(e.ts) + (e.test ? ' · test' : '')), el('span', 'badge tone-' + tone, e.event), el('div', 'msg', e.summary || '(no summary)'));
+    li.onclick = () => { const o = li.querySelector('pre'); if (o) o.remove(); else li.append(el('pre', 'mono', JSON.stringify(e.payload, null, 2))); };
+    return li;
+  }
+  function renderWhFeed() {
+    const feed = $('#whFeed'); feed.replaceChildren();
+    const f = $('#whFilter').value; const items = whItems.filter((e) => !f || e.event === f);
+    if (!items.length) { feed.append(el('li', 'empty', 'No events received yet. Use “Send test event” to check the path.')); return; }
+    items.forEach((e) => feed.append(whRow(e)));
+  }
+  function refreshWhFilter() {
+    const sel = $('#whFilter'), cur = sel.value; const names = [...new Set(whItems.map((e) => e.event))].sort();
+    sel.replaceChildren(new Option('All events', ''), ...names.map((n) => new Option(n, n))); sel.value = names.includes(cur) ? cur : '';
+  }
+  async function loadWebhookEvents() { const r = await api('/api/webhook/events?limit=150'); whItems = r.events || []; refreshWhFilter(); renderWhFeed(); }
+  $('#whFilter').onchange = renderWhFeed;
+  $('#btnWhRefresh').onclick = loadWebhookEvents;
+  $('#btnWhClear').onclick = async () => { if (await confirmDlg('Clear webhook events?', 'The stored event history will be deleted. Chat messages are not affected.', 'Clear')) { await api('/api/webhook/events', 'DELETE'); loadWebhookEvents(); } };
+
+  // ---------- app log ----------
+  const GROUPS = {
+    login: ['qr_required', 'login_success', 'session_restored', 'session_expired', 'session_lost', 'session_reset', 'session_event'],
+    process: ['process_start', 'process_stop', 'process_exit', 'process_crashed', 'auto_restart', 'panel_start', 'settings_changed'],
+    webhook: ['webhook_start', 'webhook_stop', 'webhook_error', 'webhook_rejected', 'message_in'],
+    send: ['send'],
+  };
+  let activityItems = [];
+  const matchesFilter = (e) => { const f = $('#actFilter').value; return f === 'all' || (GROUPS[f] || []).includes(e.type); };
+  function activityRow(e) {
+    const li = el('li');
+    li.append(el('div', 'when', fmtTime(e.ts)), el('span', 'badge tone-' + (LEVEL_TONE[e.level] || 'gray'), e.type.replace(/_/g, ' ')), el('div', 'msg', e.message + (e.by ? '  · by ' + e.by : '')));
+    return li;
+  }
+  function renderFeed() {
+    const feed = $('#feed'); feed.replaceChildren(); const items = activityItems.filter(matchesFilter);
+    if (!items.length) { feed.append(el('li', 'empty', 'No activity yet.')); return; }
+    items.forEach((e) => feed.append(activityRow(e)));
+  }
+  async function loadActivity() { const r = await api('/api/activity?limit=300'); activityItems = r.entries || []; renderFeed(); }
+  $('#actFilter').onchange = renderFeed;
+  $('#btnActRefresh').onclick = loadActivity;
+  const download = (name, data) => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href); };
+  $('#btnActExport').onclick = () => download('digicn-wacp-app-log.json', activityItems);
+  $('#btnActClear').onclick = async () => { if (await confirmDlg('Clear app log?', 'All stored login, session and system events will be deleted.', 'Clear')) { await api('/api/activity', 'DELETE'); loadActivity(); } };
+
+  // ---------- system log ----------
+  let sysItems = [];
+  const SRC_TONE = { api: 'blue', webhook: 'green', session: 'amber', server: 'gray', settings: 'gray', system: 'gray' };
+  function sysMatches(e) {
+    const s = $('#sysSource').value, l = $('#sysLevel').value, q = $('#sysQ').value.trim().toLowerCase();
+    return mine(e) && (!s || e.source === s) && (!l || e.level === l) && (!q || (e.message || '').toLowerCase().includes(q) || (e.type || '').toLowerCase().includes(q) || (e.chatId || '').includes(q));
+  }
+  function sysRow(e) {
+    const li = el('li', e.data !== undefined ? 'click' : '');
+    li.append(el('div', 'when', fmtTime(e.ts) + (e.chatId ? ' · ' + e.chatId.split('@')[0] : '')), el('span', 'badge tone-' + (e.level === 'error' ? 'red' : e.level === 'warn' ? 'amber' : (SRC_TONE[e.source] || 'gray')), e.source + ' · ' + e.type), el('div', 'msg', e.message));
+    if (e.data !== undefined) li.onclick = () => { const o = li.querySelector('pre'); if (o) o.remove(); else li.append(el('pre', 'mono', JSON.stringify(e.data, null, 2))); };
+    return li;
+  }
+  function renderSys() {
+    const feed = $('#sysFeed'); feed.replaceChildren(); const items = sysItems.filter(sysMatches);
+    if (!items.length) { feed.append(el('li', 'empty', 'No log entries match.')); return; }
+    items.forEach((e) => feed.append(sysRow(e)));
+  }
+  async function loadSys() {
+    const qs = new URLSearchParams({ limit: '500', source: $('#sysSource').value, level: $('#sysLevel').value, q: $('#sysQ').value.trim() });
+    const r = await api('/api/syslog?' + qs); sysItems = r.entries || []; renderSys();
+  }
+  $('#sysSource').onchange = $('#sysLevel').onchange = loadSys;
+  $('#sysQ').oninput = debounce(loadSys, 250);
+  $('#btnSysRefresh').onclick = loadSys;
+  $('#btnSysExport').onclick = () => download('digicn-wacp-system-log.json', sysItems);
+  $('#btnSysClear').onclick = async () => { if (await confirmDlg('Clear system log?', 'All stored API and webhook records will be deleted now (instead of waiting for the retention period).', 'Clear')) { await api('/api/syslog', 'DELETE'); loadSys(); } };
+
+  // ---------- terminal ----------
+  const con = $('#console'); let conLines = [];
+  function conLine(l) { const d = el('div'); d.append(el('span', 'ts', new Date(l.ts).toLocaleTimeString() + ' '), el('span', l.stream === 'err' ? 'cerr' : l.stream === 'sys' ? 'sys' : null, l.line)); return d; }
+  function addConsole(l) { conLines.push(l); con.append(conLine(l)); while (con.childElementCount > 600) con.firstChild.remove(); scrollConsole(); }
+  function scrollConsole(force) { if (force || $('#autoScroll').checked) con.scrollTop = con.scrollHeight; }
+  async function loadConsole() { const r = await api('/api/logs?limit=400'); con.replaceChildren(); conLines = []; (r.lines || []).forEach((l) => { conLines.push(l); con.append(conLine(l)); }); scrollConsole(true); }
+  $('#btnConCopy').onclick = async () => { try { await navigator.clipboard.writeText(conLines.map((l) => l.ts + ' ' + l.line).join('\n')); toast('Terminal copied'); } catch { toast('Copy failed'); } };
+
+  // ============================================================
+  //  CHAT - WhatsApp Web style
+  // ============================================================
+  const SVG = {
+    clock: '<svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5V8l2.4 1.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    one: '<svg viewBox="0 0 12 11" width="14" height="13"><path fill="currentColor" d="m11.1.8-.478-.372a.365.365 0 0 0-.51.063L4.566 7.379a.32.32 0 0 1-.484.033L1.891 5.269a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l6.272-8.048a.365.365 0 0 0-.063-.51z"/></svg>',
+    two: '<svg viewBox="0 0 16 15" width="17" height="16"><path fill="currentColor" d="m15.01 3.316-.478-.372a.365.365 0 0 0-.51.063L8.666 9.879a.32.32 0 0 1-.484.033l-.358-.325a.319.319 0 0 0-.484.032l-.378.483a.418.418 0 0 0 .036.541l1.32 1.266c.143.14.361.125.484-.033l6.272-8.048a.366.366 0 0 0-.064-.512zm-4.1 0-.478-.372a.365.365 0 0 0-.51.063L4.566 9.879a.32.32 0 0 1-.484.033L1.891 7.769a.366.366 0 0 0-.515.006l-.423.433a.364.364 0 0 0 .006.514l3.258 3.185c.143.14.361.125.484-.033l6.272-8.048a.365.365 0 0 0-.063-.51z"/></svg>',
+    fail: '<svg viewBox="0 0 16 16" width="14" height="14"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M8 4v5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#fff"/></svg>',
+  };
+  const TICK = {
+    '-1': [SVG.fail, 'fail', 'Failed'], 0: [SVG.clock, '', 'Sending…'], 1: [SVG.one, '', 'Sent'], 2: [SVG.two, '', 'Delivered'], 3: [SVG.two, 'read', 'Read'], 4: [SVG.two, 'read', 'Played'],
+  };
+  function tickEl(ack) {
+    const [svg, cls, title] = TICK[ack] || TICK[1];
+    const s = el('span', 'tick ' + cls); s.innerHTML = svg; s.title = title; return s; // svg strings are constants above
+  }
+
+  const AV_COLORS = ['#6366f1', '#5b7fd1', '#c0635a', '#8e6bbf', '#d08a2e', '#3d8fb0', '#b0567c', '#64748b'];
+  function avatar(node, name, seed) {
+    let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    node.style.background = AV_COLORS[h % AV_COLORS.length];
+    const m = /[A-Za-zÀ-ɏऀ-ॿ]/.exec(name || '');
+    node.textContent = m ? m[0].toUpperCase() : '👤';
+  }
+
+  let chatList = [], numberInfo = { international: false, countryCode: '91' };
+  let curId = '', cur = null, startRow = null;
+  let showTrail = store.get('wacp.trail') === '1';
+  const openTrail = new Set();   // message ids whose trail is expanded
+
+  const numberOpts = () => (S && S.number) || numberInfo;
+  function updatePhoneUI() {
+    const o = numberOpts();
+    $('#ccNew').textContent = o.international ? '+' : '+' + o.countryCode;
+    $('#newTo').placeholder = o.international ? 'Number with country code, e.g. 919876543210' : (o.countryCode === '91' ? '10-digit mobile number' : 'Mobile number');
+    const pill = $('#modePill');
+    pill.textContent = o.international ? 'International' : '+' + o.countryCode + ' only';
+    pill.className = 'pill tone-' + (o.international ? 'blue' : 'gray');
+  }
+
+  function updateChatGate() {
+    const ready = S && S.server.phase === 'ready';
+    const n = $('#chatNotice'); const lines = [];
+    if (!ready) lines.push('WhatsApp is not connected (' + ((PHASES[S && S.server.phase] || {}).label || '…') + '). Start the Server in Dashboard. You can still read old messages.');
+    else if (S.webhook && S.webhook.enabled && !S.webhook.ticksEnabled) lines.push('Delivered/read ticks are off: add “ack.changed” to webhook events in Settings.');
+    n.textContent = lines.join(' '); n.classList.toggle('hide', !lines.length);
+    $('#btnSend').disabled = !ready || !(cur && cur.canReply);
+  }
+
+  // ----- contact list
+  async function loadList() {
+    const r = await api('/api/chats'); if (!r.chats) return;
+    chatList = r.chats; numberInfo = r.number || numberInfo; renderList(); updatePhoneUI();
+  }
+  const scheduleList = debounce(loadList, 150);
+
+  function renderList() {
+    const ul = $('#contactList'); ul.replaceChildren();
+    const q = $('#chatSearch').value.trim().toLowerCase();
+    if (startRow) {
+      const li = el('li', 'ct'); const a = el('div', 'av'); avatar(a, '', startRow.chatId); a.textContent = '+';
+      const m = el('div', 'ct-main'); m.append(el('div', 'ct-name', 'Start chat with ' + startRow.label), el('div', 'ct-prev muted', 'New conversation'));
+      li.append(a, m); li.onclick = () => { $('#chatSearch').value = ''; startRow = null; openChat(startRow0.chatId); }; const startRow0 = startRow; ul.append(li);
+    }
+    const items = chatList.filter((c) => !q || c.name.toLowerCase().includes(q) || c.label.toLowerCase().includes(q) || c.key.includes(digits(q) || '\u0000'));
+    if (!items.length && !startRow) ul.append(el('li', 'empty', q ? 'No chats match.' : 'No chats yet. Press + to start one.'));
+    for (const c of items) {
+      const li = el('li', 'ct' + (c.chatId === curId ? ' sel' : ''));
+      const a = el('div', 'av'); avatar(a, c.customName || c.name.replace(/^\+?\d[\d\s]*$/, ''), c.chatId);
+      const main = el('div', 'ct-main');
+      const top = el('div', 'ct-top'); top.append(el('div', 'ct-name', c.name), el('div', 'ct-time' + (c.unread ? ' unread' : ''), listTime(c.last.ts)));
+      const bot = el('div', 'ct-bot'); const prev = el('div', 'ct-prev');
+      if (c.last.direction === 'out') prev.append(tickEl(c.last.failed ? -1 : c.last.ack));
+      prev.append(el('span', 't', c.last.text || '')); bot.append(prev);
+      if (c.unread) bot.append(el('div', 'ub', String(c.unread)));
+      main.append(top, bot); li.append(a, main); li.onclick = () => openChat(c.chatId); ul.append(li);
+    }
+  }
+
+  let previewSeq = 0;
+  $('#chatSearch').addEventListener('input', debounce(async () => {
+    const v = $('#chatSearch').value.trim(); const seq = ++previewSeq; startRow = null;
+    if (digits(v).length >= 6) { const r = await api('/api/number?to=' + encodeURIComponent(v)); if (seq === previewSeq && r.ok && !chatList.some((c) => c.chatId === r.chatId)) startRow = r; }
+    renderList();
+  }, 200));
+  $('#chatSearch').addEventListener('input', renderList);
+
+  // ----- open a chat
+  async function openChat(chatId) {
+    curId = chatId; $('#wa').classList.add('open');
+    cur = await api('/api/chat?chatId=' + encodeURIComponent(chatId));
+    renderHead(); renderThread(true); renderList(); markRead();
+    if (!matchMedia('(pointer: coarse)').matches) $('#msg').focus();
+  }
+  async function reloadCur() {
+    if (!curId) return;
+    const r = await api('/api/chat?chatId=' + encodeURIComponent(curId)); if (!r.messages) return;
+    const t = $('#thread'); const nearBottom = t.scrollHeight - t.scrollTop - t.clientHeight < 120;
+    const before = cur ? cur.messages.length : 0; cur = r;
+    renderHead(); renderThread(nearBottom);
+    if (r.messages.length > before && currentTab === 'chat') markRead();
+  }
+  async function markRead() { await api('/api/chat/read', 'POST', { chatId: curId }); scheduleList(); }
+
+  function renderHead() {
+    $('#waEmpty').classList.add('hide'); $('#waChat').classList.remove('hide');
+    avatar($('#headAv'), cur.customName || cur.name.replace(/^\+?\d[\d\s]*$/, ''), cur.chatId);
+    $('#headName').textContent = cur.name;
+    $('#headSub').textContent = cur.name === cur.label ? 'click the name to add a contact name' : cur.label;
+    $('#btnTrail').classList.toggle('on', showTrail);
+    const cant = $('#cantSend');
+    const no = cur.isGroup ? 'Sending to groups is not supported from this panel.' : !cur.canReply ? 'This number is outside the allowed country. Turn on International mode in Settings to message it.' : '';
+    cant.textContent = no; cant.classList.toggle('hide', !no); $('#composer').classList.toggle('hide', !!no);
+    updateChatGate();
+  }
+  $('#backBtn').onclick = () => { $('#wa').classList.remove('open'); curId = ''; cur = null; $('#waChat').classList.add('hide'); $('#waEmpty').classList.remove('hide'); renderList(); };
+  const downloadChat = (fmt) => { if (curId) { const a = document.createElement('a'); a.href = withNum('/api/chat/export?chatId=' + encodeURIComponent(curId) + (fmt === 'txt' ? '&format=txt' : '')); a.click(); } };
+  $('#btnDl').onclick = () => downloadChat('json');
+  $('#btnDlTxt').onclick = () => downloadChat('txt');
+  $('#btnLoad').onclick = () => $('#fileLoad').click();
+  $('#fileLoad').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f || !curId) return;
+    if (f.size > 8 * 1024 * 1024) return toast('That file is too large (8 MB max).');
+    let data;
+    try { data = JSON.parse(await f.text()); } catch { return toast('That file is not a valid chat log.'); }
+    const same = data && data.chat && data.chat.chatId === curId;
+    if (!same && !await confirmDlg('Load into this chat?', 'This log belongs to ' + ((data && data.chat && (data.chat.name || data.chat.number)) || 'another chat') + '. Its messages will be added to the chat you have open.', 'Load')) return;
+    const r = await api('/api/chat/import', 'POST', { data, chatId: curId });
+    if (!r.httpOk) return toast(r.error || 'Could not load the file.');
+    toast(r.added + ' message(s) loaded' + (r.skipped ? ', ' + r.skipped + ' already there' : '') + '.');
+    reloadCur(); loadList();
+  };
+  $('#btnClear').onclick = async () => {
+    if (!curId || !await confirmDlg('Clear this chat?', 'All messages with ' + (cur ? cur.name : 'this contact') + ' are deleted from this panel (the contact name stays). Download the log first if you want a copy. WhatsApp itself is not affected.', 'Clear chat')) return;
+    const r = await api('/api/chat/clear', 'POST', { chatId: curId });
+    if (!r.httpOk) return toast(r.error || 'Could not clear the chat.');
+    toast(r.removed + ' message(s) cleared.');
+    reloadCur(); loadList();
+  };
+  $('#btnTrail').onclick = () => { showTrail = !showTrail; store.set('wacp.trail', showTrail ? '1' : '0'); $('#btnTrail').classList.toggle('on', showTrail); renderThread(false); };
+
+  // ----- messages
+  const KIND_TONE = { api: 'tone-blue', webhook: 'tone-green', system: 'tone-gray' };
+  function trailEl(m) {
+    const box = el('div', 'trail');
+    (m.timeline || []).forEach((t) => {
+      const row = el('div', 'tl'); row.append(el('span', 'tm', hms(t.ts)), el('span', 'kd ' + (KIND_TONE[t.kind] || 'tone-gray'), t.kind), el('span', null, t.text)); box.append(row);
+    });
+    if (!m.timeline || !m.timeline.length) box.append(el('div', 'muted', 'No trail recorded.'));
+    if (m.request || m.response) {
+      const d = el('details'); d.append(el('summary', null, 'Raw API details'));
+      d.append(el('pre', 'mono', JSON.stringify({ request: m.request, httpStatus: m.httpStatus, response: m.response, messageId: m.messageId, durationMs: m.durationMs }, null, 2))); box.append(d);
+    }
+    return box;
+  }
+
+  function renderThread(stick) {
+    const t = $('#thread'); const keepTop = t.scrollTop; t.replaceChildren();
+    if (!cur || !cur.messages.length) { t.append(el('div', 'day', 'No messages yet - say hello 👋')); return; }
+    let lastDay = '';
+    for (const m of cur.messages) {
+      const day = dayLabel(m.timestamp);
+      if (day !== lastDay) { t.append(el('div', 'day', day)); lastDay = day; }
+      const out = m.direction === 'out';
+      const row = el('div', 'msgrow ' + (out ? 'out' : 'in'));
+      const b = el('div', 'bubble' + (out && m.ack === -1 ? ' failed' : ''));
+      if (!out && m.sender && cur.isGroup) b.append(el('div', 'who', m.sender));
+      if (m.media && m.media.file) {
+        const im = el('img', 'pic'); im.src = withNum('/api/media/' + m.media.file); im.alt = m.message || 'Picture'; im.loading = 'lazy';
+        im.onclick = () => { $('#viewImg').src = im.src; $('#dlgView').showModal(); };
+        b.append(im);
+        if (m.media.preview) b.append(el('div', 'prevnote', 'small preview only'));
+      } else if (m.type && m.type !== 'chat' && m.type !== 'text') b.append(el('div', 'ph', '[' + m.type + ']'));
+      if (m.message) b.append(el('div', 'txt', m.message));
+      if (out && m.ack === -1 && m.error) b.append(el('div', 'ferr', m.error));
+      const meta = el('div', 'meta');
+      if (out && m.source === 'phone') meta.append(el('span', 'fromphone', 'sent from phone'));
+      const info = el('button', 'infobtn', 'ⓘ'); info.type = 'button'; info.title = 'API & webhook details';
+      info.onclick = () => { if (openTrail.has(m.id)) openTrail.delete(m.id); else openTrail.add(m.id); renderThread(false); };
+      meta.append(info, el('span', null, hm(m.timestamp)));
+      if (out) meta.append(tickEl(m.ack));
+      b.append(meta); row.append(b);
+      if (showTrail || openTrail.has(m.id)) row.append(trailEl(m));
+      t.append(row);
+    }
+    if (stick) t.scrollTop = t.scrollHeight; else t.scrollTop = keepTop;
+  }
+
+  // ----- composer (Enter sends, Shift+Enter = new line)
+  const msg = $('#msg');
+  const grow = () => { msg.style.height = 'auto'; msg.style.height = Math.min(msg.scrollHeight, 140) + 'px'; };
+  msg.addEventListener('input', grow);
+  msg.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendNow(); } });
+  $('#composer').addEventListener('submit', (e) => { e.preventDefault(); sendNow(); });
+
+  async function sendNow() {
+    const text = msg.value; if (!curId || !text.trim() || $('#btnSend').disabled) return;
+    const btn = $('#btnSend'); btn.disabled = true;
+    const r = await api('/api/send', 'POST', { to: curId.split('@')[0], message: text });
+    if (r.ok) { msg.value = ''; grow(); } else toast(r.error || 'Send failed');
+    await reloadCur(); await loadList(); updateChatGate(); renderThreadStick();
+  }
+  // ----- pictures: pick -> preview with caption -> send
+  let pic = null;
+  const MAXPIC = 8 * 1024 * 1024;
+  $('#btnAttach').onclick = () => { if (!$('#btnSend').disabled) $('#filePic').click(); else toast('Connect WhatsApp and open a chat first'); };
+  $('#filePic').onchange = (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) return toast('Only JPEG, PNG, WebP or GIF pictures');
+    if (f.size > MAXPIC) return toast('Picture is over 8 MB');
+    const rd = new FileReader();
+    rd.onload = () => { pic = { dataUrl: rd.result, filename: f.name }; $('#picPrev').src = rd.result; $('#picInfo').textContent = f.name + ' - ' + Math.round(f.size / 1024) + ' KB'; $('#picCap').value = msg.value; $('#picSend').disabled = false; $('#dlgPic').showModal(); $('#picCap').focus(); };
+    rd.readAsDataURL(f);
+  };
+  $('#picCancel').onclick = () => { pic = null; $('#dlgPic').close(); };
+  $('#picCap').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#picSend').click(); } });
+  $('#picSend').onclick = async () => {
+    if (!pic || !curId) return; const b = $('#picSend'); b.disabled = true;
+    const r = await api('/api/send', 'POST', { to: curId.split('@')[0], message: $('#picCap').value, image: pic });
+    $('#dlgPic').close(); pic = null;
+    if (r.ok) { msg.value = ''; grow(); } else toast(r.error || 'Send failed');
+    await reloadCur(); await loadList(); updateChatGate(); renderThreadStick();
+  };
+  const renderThreadStick = () => { const t = $('#thread'); t.scrollTop = t.scrollHeight; };
+
+  // ----- new chat dialog
+  const newTo = $('#newTo');
+  const checkNew = debounce(async () => {
+    const v = newTo.value.trim(); const hint = $('#newHint'); const go = $('#newGo');
+    if (!v) { hint.textContent = ''; hint.className = 'hint'; go.disabled = true; return; }
+    const r = await api('/api/number?to=' + encodeURIComponent(v));
+    if (newTo.value.trim() !== v) return;
+    if (r.ok) { hint.textContent = 'Will send to ' + r.label; hint.className = 'hint ok'; go.disabled = false; go.dataset.chat = r.chatId; }
+    else { hint.textContent = r.error || 'Invalid number'; hint.className = 'hint bad'; go.disabled = true; }
+  }, 180);
+  newTo.addEventListener('input', () => { $('#newGo').disabled = true; checkNew(); });
+  newTo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!$('#newGo').disabled) $('#newGo').click(); } });
+  $('#btnNew').onclick = () => { newTo.value = ''; $('#newHint').textContent = ''; $('#newGo').disabled = true; updatePhoneUI(); $('#dlgNew').showModal(); newTo.focus(); };
+  $('#newCancel').onclick = () => $('#dlgNew').close();
+  $('#newGo').onclick = () => { const id = $('#newGo').dataset.chat; $('#dlgNew').close(); if (id) openChat(id); };
+
+  // ----- rename dialog
+  $('#headWho').onclick = () => { if (!cur) return; $('#nameFor').textContent = cur.label; $('#nameIn').value = cur.customName || ''; $('#dlgName').showModal(); $('#nameIn').focus(); };
+  $('#nameCancel').onclick = () => $('#dlgName').close();
+  const saveName = async () => { const r = await api('/api/contacts', 'POST', { chatId: curId, name: $('#nameIn').value }); $('#dlgName').close(); if (r.error) toast(r.error); await reloadCur(); loadList(); };
+  $('#nameSave').onclick = saveName;
+  $('#nameIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveName(); } });
+
+  $('#btnClearChats').onclick = async () => { if (await confirmDlg('Clear chat history?', 'This deletes all saved sent and received messages (contact names are kept).', 'Clear')) { await api('/api/chats', 'DELETE'); curId = ''; cur = null; $('#backBtn').click(); loadList(); } };
+
+  // ============================================================
+  //  SETTINGS
+  // ============================================================
+  let settings = null; const dirty = new Map(); const fieldNodes = new Map();
+  function randomSecret() { const b = new Uint8Array(24); crypto.getRandomValues(b); return [...b].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+
+  async function loadSettings() {
+    const r = await api('/api/settings');
+    if (!r.groups) { toast(r.error || 'Could not load settings'); return; }
+    settings = r; dirty.clear(); renderSettings(); updateSaveBar();
+  }
+  function renderSettings() {
+    const top = $('#settingsTop'); top.replaceChildren();
+    const n = el('div', 'note info');
+    n.textContent = 'Secrets (API key, webhook secret, dashboard password) are saved in ' + settings.envFile + '. Everything else is saved in ' + settings.configFile + '.';
+    top.append(n);
+    if (!settings.setup.ready) { const w = el('div', 'note'); w.append(el('strong', null, 'Setup needed. '), document.createTextNode('Fill in the highlighted values, then press Save. “Generate” creates a strong random value.')); top.append(w); }
+    const form = $('#settingsForm'); form.replaceChildren(); fieldNodes.clear();
+    const missing = new Set(settings.setup.missing.map((m) => m.key));
+    for (const g of settings.groups) {
+      const card = el('div', 'card'); card.append(el('h2', null, g.title));
+      const d = el('div', 'muted small', g.desc); d.style.marginBottom = '6px'; card.append(d);
+      for (const f of g.fields) card.append(fieldRow(f, missing.has(f.key)));
+      form.append(card);
+    }
+  }
+  function markDirty(f, value, original) { if (value === original) dirty.delete(f.key); else dirty.set(f.key, value); updateSaveBar(); }
+
+  function fieldRow(f, isMissing) {
+    const row = el('div', 'field' + (isMissing ? ' missing' : ''));
+    const lbl = el('label', 'lbl', f.label); lbl.htmlFor = 'f-' + f.key;
+    if (f.required) lbl.append(el('span', 'tag tone-amber', 'required'));
+    if (f.type === 'secret') lbl.append(el('span', 'tag tone-' + (f.isSet ? 'green' : 'gray'), f.isSet ? 'set' : 'not set'), el('span', 'tag tone-gray', 'secret · .env'));
+    row.append(lbl);
+    const info = { f, err: null, input: null };
+    if (f.type === 'bool') {
+      const sw = el('div', 'sw'); const cb = el('input'); cb.type = 'checkbox'; cb.id = 'f-' + f.key;
+      const orig = ['true', '1', 'yes', 'on'].includes((f.value || f.def).toLowerCase()); cb.checked = orig; sw.append(cb, el('span', null, 'On'));
+      cb.onchange = () => markDirty(f, String(cb.checked), String(orig)); row.append(sw); info.input = cb;
+    } else if (f.type === 'secret') {
+      const inl = el('div', 'inline'); const inp = el('input'); inp.type = 'password'; inp.id = 'f-' + f.key; inp.autocomplete = 'new-password';
+      inp.placeholder = f.isSet ? 'Leave empty to keep the current value' : 'Enter a value'; inp.oninput = () => markDirty(f, inp.value, '');
+      const show = el('button', 'btn small', 'Show'); show.type = 'button';
+      show.onclick = () => { const h = inp.type === 'password'; inp.type = h ? 'text' : 'password'; show.textContent = h ? 'Hide' : 'Show'; };
+      const gen = el('button', 'btn small', 'Generate'); gen.type = 'button';
+      gen.onclick = () => { inp.value = randomSecret(); inp.type = 'text'; show.textContent = 'Hide'; markDirty(f, inp.value, ''); };
+      inl.append(inp, show, gen);
+      if (f.clearable && f.isSet) { const rm = el('button', 'btn small danger', 'Remove'); rm.type = 'button'; rm.onclick = () => { inp.value = ''; inp.placeholder = 'Will be removed when you Save'; dirty.set(f.key, '__CLEAR__'); updateSaveBar(); }; inl.append(rm); }
+      row.append(inl); info.input = inp;
+    } else {
+      const inp = el('input'); inp.type = f.type === 'number' ? 'number' : 'text'; inp.id = 'f-' + f.key; inp.value = f.value || ''; inp.placeholder = f.def !== '' ? 'Default: ' + f.def : '';
+      inp.autocomplete = 'off'; inp.spellcheck = false; inp.oninput = () => markDirty(f, inp.value, f.value || ''); row.append(inp); info.input = inp;
+    }
+    if (f.help) row.append(el('div', 'help', f.help));
+    const when = f.apply || [];
+    if (when.includes('server')) row.append(el('div', 'help', 'Applied when the Server restarts.'));
+    else if (when.includes('dashboard')) row.append(el('div', 'help', 'Applied when the Dashboard is started again.'));
+    const fe = el('div', 'ferr hide'); row.append(fe); info.err = fe; fieldNodes.set(f.key, info);
+    return row;
+  }
+  function updateSaveBar() { const n = dirty.size; $('#savebar').classList.toggle('hide', n === 0); $('#saveInfo').textContent = n + ' unsaved change' + (n === 1 ? '' : 's'); }
+  $('#btnDiscard').onclick = () => loadSettings();
+  $('#btnSave').onclick = async () => {
+    if (!dirty.size) return;
+    fieldNodes.forEach((i) => i.err.classList.add('hide'));
+    const btn = $('#btnSave'); btn.disabled = true;
+    const r = await api('/api/settings', 'POST', { changes: Object.fromEntries(dirty) });
+    btn.disabled = false;
+    if (r.errors) {
+      let first = null;
+      for (const [k, m] of Object.entries(r.errors)) { const i = fieldNodes.get(k); if (i) { i.err.textContent = m; i.err.classList.remove('hide'); first = first || i.input; } }
+      toast('Please fix the highlighted values'); if (first) first.focus(); return;
+    }
+    if (!r.ok) { toast(r.error || 'Could not save'); return; }
+    toast(r.changedKeys.length ? 'Settings saved' : 'Nothing changed');
+    if (r.notes && r.notes.length) setTimeout(() => toast(r.notes.join(' ')), 4200);
+    settings = r.settings; dirty.clear(); renderSettings(); updateSaveBar(); refreshState();
+    if (r.changedKeys.includes('PANEL_PASSWORD') || r.changedKeys.includes('PANEL_USER')) setTimeout(() => location.reload(), 1500);
+  };
+
+  // ---------- live updates ----------
+  function setLive(on) { sseOpen = on; setPill($('#livePill'), on ? 'Live' : 'Reconnecting', on ? 'green' : 'amber'); }
+  function connect() {
+    const es = new EventSource(withNum('/api/stream'));
+    es.onopen = () => { setLive(true); loadConsole(); if (currentTab === 'activity') loadActivity(); };
+    es.onerror = () => setLive(false);
+    es.addEventListener('state', (e) => { const x = JSON.parse(e.data); if ((x.current || 'main') === NUM) renderState(x); else renderNumbers(x.numbers); });
+    es.addEventListener('log', (e) => { const x = JSON.parse(e.data); if (mine(x)) addConsole(x); });
+    es.addEventListener('activity', (e) => { const x = JSON.parse(e.data); if (!mine(x)) return; activityItems.unshift(x); if (currentTab === 'activity') renderFeed(); });
+    es.addEventListener('syslog', (e) => { const x = JSON.parse(e.data); if (sysMatches(x)) { sysItems.unshift(x); if (sysItems.length > 1000) sysItems.pop(); if (currentTab === 'syslog') renderSys(); } });
+    es.addEventListener('webhook_event', (e) => { const x = JSON.parse(e.data); if (!mine(x)) return; whItems.unshift(x); if (currentTab === 'webhook') { refreshWhFilter(); renderWhFeed(); } });
+    const onMsg = (incomingToast) => (e) => {
+      const m = JSON.parse(e.data);
+      if (!mine(m)) return;
+      if (currentTab === 'chat') { scheduleList(); if (m.chatId === curId) reloadCur(); }
+      else if (incomingToast && m.direction === 'in') { $('#dotChat').classList.add('on'); toast('New WhatsApp message received'); }
+    };
+    es.addEventListener('numbers', (e) => renderNumbers(JSON.parse(e.data).numbers));
+    es.addEventListener('message', onMsg(true));
+    es.addEventListener('message_update', onMsg(false));
+  }
+  setInterval(() => { if (!sseOpen) refreshState(); }, 5000);
+
+  window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.includes(t) && t !== currentTab) showTab(t); });
+  const startTab = (location.hash || '#dash').slice(1);
+  showTab(TABS.includes(startTab) ? startTab : 'dash');
+  refreshState(); connect();
+})();
+</script>
+</body>
+</html>

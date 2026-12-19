@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>DigiCN WACP</title>
+<dialog id="dlgView"><button id="viewClose" type="button" aria-label="Close">&times;</button><img id="viewImg" alt=""></dialog>
+<dialog id="dlgPic"><h3>Send picture</h3><img id="picPrev" alt="Preview">
+  <input id="picCap" type="text" maxlength="1024" placeholder="Add a caption (optional)" autocomplete="off">
+  <div class="btns"><button class="btn" id="picCancel" type="button">Cancel</button><button class="btn primary" id="picSend" type="button">Send</button></div></dialog>
+<style>
+  :root {
+    --bg: #f3f5f8; --card: #ffffff; --text: #1b2430; --muted: #66727f; --line: #e3e8ee;
+    --accent: #2563eb; --accent-ink: #ffffff;
+    --wa-bg: #eceff3; --wa-out: #d9fdd3; --wa-in: #ffffff; --tick: #8696a0; --tick-read: #34a8e6; --hover: #f5f7fa; --sel: #e8eef8;
+    --green: #1a8f4b; --green-bg: #e3f6ea; --amber: #a86300; --amber-bg: #fff1d6;
+    --red: #c0392b; --red-bg: #fde7e4; --blue: #1b5fb8; --blue-bg: #e3eefc; --gray: #56636f; --gray-bg: #e9edf0;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+    --radius: 14px; --side: 224px; --hh: 56px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .hide { display: none !important; }
+  .btn { padding: 8px 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .muted { color: var(--muted); } .small { font-size: 12.5px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+  #gate { max-width: 420px; margin: 80px auto; padding: 0 16px; text-align: center; }
+  #gate .card { padding: 28px 24px; }
+
+  #shell { display: none; }
+  body.ready #shell { display: block; }
+
+  #sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: var(--side); z-index: 40; background: var(--card); border-right: 1px solid var(--line); transform: translateX(-100%); transition: transform .2s ease; display: flex; flex-direction: column; }
+  #scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 35; display: none; }
+  body.menu-open #sidebar { transform: none; } body.menu-open #scrim { display: block; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 14px 16px; height: var(--hh); border-bottom: 1px solid var(--line); font-weight: 800; font-size: 16px; }
+  .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+  #menu { list-style: none; margin: 0; padding: 8px; display: grid; gap: 2px; }
+  #menu button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; background: none; border-radius: 10px; text-align: left; font-size: 14.5px; color: var(--text); }
+  #menu button:hover { background: var(--hover); }
+  #menu button[aria-current="page"] { background: var(--sel); font-weight: 700; color: var(--accent); }
+
+  #topbar { position: fixed; top: 0; left: 0; right: 0; height: var(--hh); background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 0 12px; z-index: 20; }
+  #hamburger { border: 0; background: none; font-size: 20px; padding: 8px; border-radius: 8px; }
+  #hamburger:hover { background: var(--hover); }
+  #topTitle { font-weight: 700; }
+  #main { margin-left: 0; padding-top: var(--hh); min-height: 100vh; }
+  @media (min-width: 880px) {
+    #sidebar { transform: none; } #scrim { display: none !important; }
+    #main { margin-left: var(--side); } #topbar { left: var(--side); }
+    #hamburger { display: none; }
+  }
+  /* .view { display: none; padding: 18px; max-width: 980px; } */
+  .view { display: none; padding: 18px; }
+  .view.active { display: block; }
+
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .badge.green { background: var(--green-bg); color: var(--green); } .badge.amber { background: var(--amber-bg); color: var(--amber); }
+  .badge.red { background: var(--red-bg); color: var(--red); } .badge.blue { background: var(--blue-bg); color: var(--blue); } .badge.gray { background: var(--gray-bg); color: var(--gray); }
+
+  .sect { padding: 16px; margin-bottom: 14px; }
+  .sect h3 { margin: 0 0 10px; font-size: 15px; }
+  table.info { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.info td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.info td:first-child { color: var(--muted); width: 34%; }
+  code.sec { background: var(--gray-bg); padding: 2px 6px; border-radius: 5px; font-size: 12px; word-break: break-all; }
+
+  /* ---------- chat ---------- */
+  #chatWrap { display: flex; height: calc(100vh - var(--hh)); margin: -18px; }
+  #chatList { width: 300px; flex: none; border-right: 1px solid var(--line); overflow-y: auto; background: var(--card); }
+  .chatitem { display: flex; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .chatitem:hover, .chatitem.sel { background: var(--hover); }
+  .chatitem .av { width: 38px; height: 38px; border-radius: 50%; background: var(--sel); color: var(--accent); display: grid; place-items: center; font-weight: 700; flex: none; }
+  .chatitem .meta { min-width: 0; flex: 1; }
+  .chatitem .nm { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chatitem .last { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chatitem .unread { background: var(--accent); color: var(--accent-ink); border-radius: 999px; font-size: 11px; padding: 1px 6px; flex: none; }
+  #chatPane { flex: 1; display: flex; flex-direction: column; background: var(--wa-bg); min-width: 0; }
+  #chatHead { height: var(--hh); display: flex; align-items: center; padding: 0 14px; background: var(--card); border-bottom: 1px solid var(--line); font-weight: 700; color: var(--blue)}
+  #msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .msgrow { display: flex; } .msgrow.out { justify-content: flex-end; }
+  .bubble { max-width: min(78%, 560px); padding: 6px 9px 4px; border-radius: 9px; background: var(--wa-in); box-shadow: 0 1px 0.5px rgba(11,20,26,.13); word-break: break-word; }
+  .msgrow.out .bubble { background: var(--wa-out); border-top-right-radius: 2px; }
+  .msgrow.in .bubble { border-top-left-radius: 2px; }
+  .bubble.failed { outline: 1px solid var(--red); }
+  .bubble .txt { white-space: pre-wrap; }
+  .bubble .meta2 { display: flex; gap: 5px; justify-content: flex-end; align-items: center; font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .tick.read { color: var(--tick-read); } .tick { color: var(--tick); }
+  .bubble img.pic { display: block; max-width: 100%; max-height: 320px; border-radius: 6px; cursor: zoom-in; margin-bottom: 4px; background: var(--line); }
+  #composer { display: flex; gap: 8px; padding: 10px; background: var(--card); border-top: 1px solid var(--line); }
+  #composer textarea { flex: 1; resize: none; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; max-height: 100px; }
+  #attachPreview { display: none; align-items: center; gap: 8px; padding: 8px 10px; background: var(--card); border-top: 1px solid var(--line); font-size: 13px; }
+  #attachPreview img { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; }
+  #noChat { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); }
+
+  /* ---------- logs ---------- */
+  table.loglist { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.loglist th, table.loglist td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .lvl { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
+  .lvl.error { background: var(--red-bg); color: var(--red); } .lvl.warn { background: var(--amber-bg); color: var(--amber); } .lvl.info { background: var(--gray-bg); color: var(--gray); }
+
+  dialog { border: none; border-radius: var(--radius); padding: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.25); max-width: 92vw; }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  #dlgView { padding: 0; background: #000; position: relative; }
+  #dlgView img { display: block; max-width: 90vw; max-height: 90vh; }
+  #viewClose { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 20px; line-height: 1; z-index: 2; }
+  #picPrev { max-width: 100%; max-height: 50vh; border-radius: 8px; margin: 10px 0; }
+  #dlgPic input, #dlgPic textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; margin-top: 8px; }
+  .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  @media (max-width: 760px) {
+    #chatWrap { position: relative; }
+    #chatList, #chatPane { position: relative; inset: 0; }
+    #chatList {width: 120px !important;}
+    .chatitem .av{display: none !important;}
+    /* #chatList, #chatPane { position: absolute; inset: 0; } */
+    #chatList.hide-mobile, #chatPane.hide-mobile { display: none; }
+    #backBtn { display: inline-block !important; }
+  }
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="card">
+    <h2 style="margin-top:0">DigiCN WACP</h2>
+    <p class="muted" id="gateMsg">Checking your access link&hellip;</p>
+  </div>
+</div>
+
+<div id="shell">
+  <div id="scrim"></div>
+  <nav id="sidebar">
+    <div class="brand"><span class="logo">D</span><span id="brandLabel">DigiCN WACP</span></div>
+    <ul id="menu"></ul>
+  </nav>
+  <div id="topbar">
+    <button id="hamburger" aria-label="Menu">&#9776;</button>
+    <span id="topTitle">Dashboard</span>
+  </div>
+  <div id="main">
+    <section class="view active" id="view-dash">
+      <div class="card sect">
+        <h3>Status</h3>
+        <p><span class="badge gray" id="phaseBadge">&hellip;</span></p>
+        <div id="qrBox"></div>
+      </div>
+      <div class="card sect">
+        <h3>Your API access</h3>
+        <p class="muted small">Keys issued for sending through this number from your own systems. A key's full value is only ever shown once, when it was created.</p>
+        <table class="info" id="apiKeyTable"><tbody></tbody></table>
+      </div>
+      <div class="card sect">
+        <h3>Your webhooks</h3>
+        <p class="muted small">Where DigiCN sends live events for this number.</p>
+        <div id="webhookList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-chat">
+      <div id="chatWrap">
+        <div id="chatList"></div>
+        <div id="chatPane">
+          <div id="noChat">Select a chat to view messages</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-applog">
+      <div class="card sect">
+        <h3>App log</h3>
+        <table class="loglist"><thead><tr><th>Time</th><th>Type</th><th>Message</th></tr></thead><tbody id="appLogBody"></tbody></table>
+      </div>
+    </section>
+
+    <section class="view" id="view-syslog">
+      <div class="card sect">
+        <h3>System log</h3>
+        <table class="loglist"><thead><tr><th>Time</th><th>Level</th><th>Type</th><th>Message</th></tr></thead><tbody id="sysLogBody"></tbody></table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const params = new URLSearchParams(location.search);
+  const NUMBER = params.get('number') || '';
+  const KEY = params.get('key') || '';
+
+  if (!NUMBER || !KEY) {
+    $('#gateMsg').textContent = 'This link is missing its number or access key. Ask whoever gave it to you for the full link.';
+    return;
+  }
+
+  async function call(path, opts) {
+    const url = path + (path.includes('?') ? '&' : '?') + 'number=' + encodeURIComponent(NUMBER);
+    const r = await fetch(url, { ...opts, headers: { ...(opts && opts.headers), 'X-Client-Key': KEY } });
+    let body = null;
+    try { body = await r.json(); } catch { /* non-JSON (media) not expected here */ }
+    if (!r.ok) throw Object.assign(new Error((body && body.error) || ('HTTP ' + r.status)), { status: r.status });
+    return body;
+  }
+
+  const PHASES = {
+    stopped: { label: 'Stopped', tone: 'gray' }, starting: { label: 'Starting…', tone: 'amber' }, connecting: { label: 'Connecting…', tone: 'amber' },
+    waiting_qr: { label: 'Scan QR to log in', tone: 'blue' }, ready: { label: 'Connected', tone: 'green' }, disconnected: { label: 'Disconnected', tone: 'red' },
+    crashed: { label: 'Crashed', tone: 'red' }, stopping: { label: 'Stopping…', tone: 'amber' },
+  };
+  const MENU_BASE = [['dash', '\u{1F3E0}', 'Dashboard'], ['chat', '\u{1F4AC}', 'Chat']];
+  let access = { appLog: false, systemLog: false };
+  let currentTab = 'dash', selectedChat = null, lastQrVersion = -1;
+
+  function buildMenu() {
+    const items = MENU_BASE.slice();
+    if (access.appLog) items.push(['applog', '\u{1F4C4}', 'App log']);
+    if (access.systemLog) items.push(['syslog', '\u{1F5A5}', 'System log']);
+    const ul = $('#menu'); ul.innerHTML = '';
+    for (const [id, ico, label] of items) {
+      const li = el('li'); const b = el('button', null); b.innerHTML = `<span class="ico">${ico}</span><span>${label}</span>`;
+      b.dataset.tab = id; if (id === currentTab) b.setAttribute('aria-current', 'page');
+      b.onclick = () => showTab(id);
+      li.appendChild(b); ul.appendChild(li);
+    }
+    // if the tab we were on just got turned off by the admin, fall back to Dashboard
+    if (!items.some((i) => i[0] === currentTab)) showTab('dash');
+  }
+
+  function showTab(id) {
+    currentTab = id;
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + id));
+    document.querySelectorAll('#menu button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.tab === id) || (b.getAttribute('aria-current') === 'page' ? null : b.removeAttribute('aria-current')));
+    document.querySelectorAll('#menu button').forEach((b) => { if (b.dataset.tab === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('#topTitle').textContent = { dash: 'Dashboard', chat: 'Chat', applog: 'App log', syslog: 'System log' }[id] || id;
+    document.body.classList.remove('menu-open');
+    if (id === 'applog') loadAppLog();
+    if (id === 'syslog') loadSysLog();
+  }
+
+  $('#hamburger').onclick = () => document.body.classList.toggle('menu-open');
+  $('#scrim').onclick = () => document.body.classList.remove('menu-open');
+
+  // ---------- Dashboard ----------
+  function renderQr(qr) {
+    const box = $('#qrBox');
+    if (!qr || !qr.dataUrl) { box.innerHTML = ''; return; }
+    if (qr.version === lastQrVersion) return;
+    lastQrVersion = qr.version;
+    box.innerHTML = '';
+    const img = el('img'); img.src = qr.dataUrl; img.alt = 'Scan with WhatsApp'; img.style.width = '220px'; img.style.borderRadius = '10px'; img.style.marginTop = '10px';
+    box.appendChild(img);
+    box.appendChild(el('p', 'muted small', 'Open WhatsApp on your phone → Linked devices → Link a device, then scan this code.'));
+  }
+
+  function renderApiKeys(keys) {
+    const tb = $('#apiKeyTable tbody'); tb.innerHTML = '';
+    if (!keys.length) { tb.innerHTML = '<tr><td colspan="2" class="muted">No API keys yet.</td></tr>'; return; }
+    for (const k of keys) {
+      const tr = el('tr');
+      tr.innerHTML = `<td>${k.label}</td><td>created ${new Date(k.createdAt).toLocaleDateString()}${k.lastUsedAt ? ', last used ' + new Date(k.lastUsedAt).toLocaleString() : ', never used yet'}</td>`;
+      tb.appendChild(tr);
+    }
+  }
+
+  function renderWebhooks(hooks) {
+    const box = $('#webhookList'); box.innerHTML = '';
+    if (!hooks.length) { box.innerHTML = '<p class="muted small">No webhooks registered yet.</p>'; return; }
+    for (const h of hooks) {
+      const card = el('div', 'card sect'); card.style.marginBottom = '10px';
+      card.innerHTML = `
+        <div style="font-weight:600">${h.label || h.url}</div>
+        <table class="info"><tbody>
+          <tr><td>URL</td><td style="word-break:break-all">${h.url}</td></tr>
+          <!--<tr><td>Events</td><td>${h.events.join(', ')}</td></tr>-->
+          <tr><td>Secret</td><td><code class="sec">${h.secret}</code></td></tr>
+          <tr><td>Last delivery</td><td>${h.lastAt ? new Date(h.lastAt).toLocaleString() + ' - ' + (h.lastStatus || '') : 'none yet'}</td></tr>
+        </tbody></table>`;
+      box.appendChild(card);
+    }
+  }
+
+  async function pollState() {
+    try {
+      const s = await call('/clientapi/state');
+      $('#brandLabel').textContent = s.number.label || 'DigiCN WACP';
+      const p = PHASES[s.phase] || { label: s.phase, tone: 'gray' };
+      $('#phaseBadge').className = 'badge ' + p.tone; $('#phaseBadge').textContent = p.label;
+      renderQr(s.qr);
+      if (s.access.appLog !== access.appLog || s.access.systemLog !== access.systemLog) { access = s.access; buildMenu(); } else { access = s.access; }
+    } catch (e) { $('#phaseBadge').className = 'badge red'; $('#phaseBadge').textContent = 'Could not reach the server'; }
+  }
+
+  async function loadApiAndHooks() {
+    try { renderApiKeys((await call('/clientapi/apikeys')).keys); } catch { /* ignore */ }
+    try { renderWebhooks((await call('/clientapi/webhooks')).hooks); } catch { /* ignore */ }
+  }
+
+  // ---------- Chat ----------
+  function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+  function timeOf(ts) { try { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } }
+  function tickHtml(m) {
+    if (m.direction !== 'out') return '';
+    if (m.ack === -1) return '<span class="tick" style="color:var(--red)">failed</span>';
+    const marks = { 0: '', 1: '✓', 2: '✓✓', 3: '✓✓', 4: '✓✓' };
+    const read = m.ack >= 3;
+    return `<span class="tick${read ? ' read' : ''}">${marks[m.ack] ?? ''}</span>`;
+  }
+
+  async function loadChatList() {
+    const r = await call('/clientapi/chats');
+    const box = $('#chatList'); box.innerHTML = '';
+    if (!r.chats.length) { box.innerHTML = '<p class="muted small" style="padding:12px">No chats yet.</p>'; return; }
+    for (const c of r.chats) {
+      const item = el('div', 'chatitem' + (c.chatId === selectedChat ? ' sel' : ''));
+      item.innerHTML = `<div class="av">${(c.name || '?').slice(0, 1).toUpperCase()}</div>
+        <div class="meta"><div class="nm">${escapeHtml(c.name)}</div><div class="last">${c.last.direction === 'out' ? 'You: ' : ''}${escapeHtml(c.last.text)}</div></div>
+        ${c.unread ? `<div class="unread">${c.unread}</div>` : ''}`;
+      item.onclick = () => openChat(c.chatId);
+      box.appendChild(item);
+    }
+  }
+
+  async function openChat(chatId) {
+    selectedChat = chatId;
+    const d = await call('/clientapi/chat?chatId=' + encodeURIComponent(chatId));
+    call('/clientapi/chat/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId }) }).catch(() => {});
+    renderChatPane(d, true);
+    await loadChatList();
+  }
+
+  // freshFrame=true rebuilds the composer too (new chat opened); a poll refresh (false) only
+  // updates the message list, so it never wipes out text the client is still typing
+  function renderChatPane(d, freshFrame) {
+    if (freshFrame) {
+      const pane = $('#chatPane');
+      pane.innerHTML = `
+        <div id="chatHead">${escapeHtml(d.name)}</div>
+        <div id="msgs"></div>
+        <div id="attachPreview"><img id="attachThumb" alt=""><span id="attachName"></span><button class="btn" id="attachRemove" type="button">Remove</button></div>
+        <div id="composer">
+          <!--<button class="btn" id="attachBtn" type="button">\u{1F4CE}</button>-->
+          <button class="btn" id="attachBtn" type="button" style="border:1px solid;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+</svg></button>
+          <input type="file" id="fileInput" accept="image/*" class="hide">
+          <textarea id="msgInput" rows="1" placeholder="Type a message"></textarea>
+          <button class="btn primary" id="sendBtn" type="button">Send</button>
+        </div>`;
+      wireComposer();
+    }
+    const box = $('#msgs');
+    if (!box) return; // chat pane isn't open (e.g. a background poll after switching tabs)
+    const wasAtBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
+    box.innerHTML = '';
+    for (const m of d.messages) {
+      const row = el('div', 'msgrow ' + (m.direction === 'out' ? 'out' : 'in'));
+      const bubble = el('div', 'bubble' + (m.direction === 'out' && m.ack === -1 ? ' failed' : ''));
+      let html = '';
+      if (m.type === 'image') {
+        if (m.media && m.media.file) html += `<img class="pic" src="/clientapi/media/${encodeURIComponent(m.media.file)}?number=${encodeURIComponent(NUMBER)}&key=${encodeURIComponent(KEY)}" alt="picture">`;
+        else html += `<div class="txt muted small">⏳ picture incoming…</div>`;
+      }
+      if (m.message) html += `<div class="txt">${escapeHtml(m.message)}</div>`;
+      html += `<div class="meta2"><span>${timeOf(m.timestamp)}</span>${tickHtml(m)}</div>`;
+      bubble.innerHTML = html;
+      bubble.querySelectorAll('img.pic').forEach((img) => img.onclick = () => { $('#viewImg').src = img.src; $('#dlgView').showModal(); });
+      row.appendChild(bubble);
+      box.appendChild(row);
+    }
+    if (wasAtBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  let attachFile = null;
+  function wireComposer() {
+    $('#attachBtn').onclick = () => $('#fileInput').click();
+    $('#fileInput').onchange = (e) => {
+      attachFile = e.target.files[0] || null;
+      if (!attachFile) { $('#attachPreview').style.display = 'none'; return; }
+      $('#attachThumb').src = URL.createObjectURL(attachFile);
+      $('#attachName').textContent = attachFile.name + ' (' + Math.round(attachFile.size / 1024) + ' KB)';
+      $('#attachPreview').style.display = 'flex';
+    };
+    $('#attachRemove').onclick = () => { attachFile = null; $('#fileInput').value = ''; $('#attachPreview').style.display = 'none'; };
+    $('#sendBtn').onclick = doSend;
+    $('#msgInput').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSend(); } };
+  }
+
+  async function doSend() {
+    const text = $('#msgInput').value.trim();
+    if (!text && !attachFile) return;
+    $('#sendBtn').disabled = true;
+    try {
+      let body = { to: selectedChat.replace(/@.*/, ''), message: text };
+      if (attachFile) {
+        const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(attachFile); });
+        body.image = { dataUrl, filename: attachFile.name };
+      }
+      await call('/clientapi/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      $('#msgInput').value = ''; attachFile = null; $('#fileInput').value = ''; $('#attachPreview').style.display = 'none';
+      const d = await call('/clientapi/chat?chatId=' + encodeURIComponent(selectedChat));
+      renderChatPane(d);
+    } catch (e) { alert('Send failed: ' + e.message); }
+    $('#sendBtn').disabled = false;
+  }
+
+  $('#viewClose').onclick = () => $('#dlgView').close();
+
+  // ---------- logs ----------
+  async function loadAppLog() {
+    try {
+      const r = await call('/clientapi/activity?limit=200');
+      const tb = $('#appLogBody'); tb.innerHTML = '';
+      for (const e of r.entries) tb.appendChild(rowOf([new Date(e.ts).toLocaleString(), e.type, e.message]));
+    } catch (e) { /* tab hidden if not permitted */ }
+  }
+  async function loadSysLog() {
+    try {
+      const r = await call('/clientapi/syslog?limit=300');
+      const tb = $('#sysLogBody'); tb.innerHTML = '';
+      for (const e of r.entries) {
+        const tr = el('tr');
+        tr.innerHTML = `<td>${new Date(e.ts).toLocaleString()}</td><td><span class="lvl ${e.level}">${e.level}</span></td><td>${e.type}</td><td>${escapeHtml(e.message)}</td>`;
+        tb.appendChild(tr);
+      }
+    } catch (e) { /* tab hidden if not permitted */ }
+  }
+  function rowOf(cells) { const tr = el('tr'); for (const c of cells) { const td = el('td'); td.textContent = c; tr.appendChild(td); } return tr; }
+
+  // ---------- boot ----------
+  (async () => {
+    try {
+      const s = await call('/clientapi/state');
+      access = s.access;
+      document.body.classList.add('ready');
+      $('#gate').classList.add('hide');
+      buildMenu();
+      showTab('dash');
+      renderQr(s.qr);
+      $('#brandLabel').textContent = s.number.label || 'DigiCN WACP';
+      loadApiAndHooks();
+      loadChatList();
+      setInterval(pollState, 4000);
+      setInterval(loadChatList, 4000);
+      setInterval(() => { if (selectedChat && currentTab === 'chat') openChatQuiet(); }, 3500);
+    } catch (e) {
+      $('#gateMsg').textContent = e.status === 401 ? 'This link is invalid or has been revoked. Ask for a new one.' : 'Could not reach the server: ' + e.message;
+    }
+  })();
+
+  async function openChatQuiet() {
+    try { const d = await call('/clientapi/chat?chatId=' + encodeURIComponent(selectedChat)); renderChatPane(d); } catch { /* ignore transient errors */ }
+  }
+})();
+</script>
+</body>
+</html>

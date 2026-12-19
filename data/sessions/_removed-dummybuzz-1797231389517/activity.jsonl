@@ -1,0 +1,4 @@
+{"id":"mxmx48e2xvbta","ts":"2026-12-14T06:55:07.898Z","level":"info","type":"action","message":"Number \"9891404817\" added","by":"127.0.0.1"}
+{"id":"mxmx48eaqi8wn","ts":"2026-12-14T06:55:07.906Z","level":"success","type":"webhook_start","message":"Webhook listening on http://127.0.0.1:3002/webhook","by":"dashboard"}
+{"id":"mxmx5mutujzhm","ts":"2026-12-14T06:56:13.301Z","level":"info","type":"action","message":"API key \"API key\" created","by":"127.0.0.1"}
+{"id":"mxmx5zcngm46j","ts":"2026-12-14T06:56:29.495Z","level":"info","type":"webhook_stop","message":"Webhook stopped","by":"platform"}
