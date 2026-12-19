@@ -233,9 +233,75 @@ module.exports = function create(ctx) {
     }
   }
 
+
+  /* Test */
+function diagnoseExecutables() {
+  const { execFileSync } = require('child_process');
+
+  const checks = [
+      'node',
+      'npm',
+      'npx',
+      'bash',
+      'sh'
+  ];
+
+  const results = [];
+
+  results.push('===== EXECUTABLE DIAGNOSTICS =====');
+  results.push('Platform: ' + process.platform);
+  results.push('Node version: ' + process.version);
+  results.push('Node executable: ' + process.execPath);
+  results.push('Working directory: ' + process.cwd());
+  results.push('PATH: ' + process.env.PATH);
+
+  for (const cmd of checks) {
+      try {
+          const result = execFileSync('which', [cmd], {
+              encoding: 'utf8',
+              timeout: 3000,
+              env: process.env
+          }).trim();
+
+          results.push(`${cmd}: ${result || 'NOT FOUND'}`);
+      } catch (e) {
+          results.push(`${cmd}: NOT FOUND (${e.code || e.message})`);
+      }
+  }
+
+  results.push('===== END DIAGNOSTICS =====');
+
+
+
+  const paths = [
+      'node_modules/.bin/npx',
+      'node_modules/.bin/open-wa',
+      'node_modules/@open-wa/wa-automate',
+      '/usr/bin/npx',
+      '/usr/local/bin/npx'
+  ];
+  
+  for (const p of paths) {
+      const full = require('path').resolve(process.cwd(), p);
+  
+      results.push(
+          `${full}: ${fs.existsSync(full) ? 'EXISTS' : 'MISSING'}`
+      );
+  }
+
+  return results.join('\n');
+}
+
+  /* Test End */
+
   const winQuote = (a) => (/[\s&|<>^()"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
 
   async function start(by = 'system') {
+
+    const envA = childEnv(c);//Test
+    pushLog('sys', diagnoseExecutables());
+
+    
     if (child) return { ok: false, error: `The Server is already running (pid ${child.pid}).` };
     const setup = ctx.setupStatus();
     if (!setup.ready) return { ok: false, error: 'Setup needed: ' + setup.missing.map((m) => m.label).join(', ') + '. Open the Settings tab.', needsSetup: true };
@@ -274,7 +340,9 @@ if (!child.pid) {
       error: 'Unable to create child process. Check server logs.'
   };
 }
-const envA = childEnv(c);
+
+    /** Testing **/
+// const envA = childEnv(c);
 console.log('Spawn command:', c.cmd);
 console.log('Spawn args:', args);
 console.log('Spawn cwd:', c.workdir);
@@ -310,6 +378,8 @@ console.log('Working directory:', process.cwd());
 console.log('npx exists:', fs.existsSync('/usr/bin/npx'));
 console.log('npm exists:', fs.existsSync('/usr/bin/npm'));
 
+    
+/** Testing End **/
 
     // const thisChild = child;
     Object.assign(state, { managed: true, pid: child.pid, startedAt: new Date().toISOString(), lastError: null, qr: null, phase: 'starting' });
