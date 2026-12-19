@@ -63,11 +63,19 @@ const config = {
   port,
   apiKey,
 
+  // chromiumArgs: [
+  //   '--no-sandbox',
+  //   '--disable-setuid-sandbox',
+  //   '--disable-dev-shm-usage'
+  // ],
   chromiumArgs: [
     '--no-sandbox',
     '--disable-setuid-sandbox',
-    '--disable-dev-shm-usage'
-  ],
+    '--disable-dev-shm-usage',
+    '--disable-gpu',
+    '--disable-crash-reporter',
+    '--disable-breakpad'
+],
 };
 //Testing End
 
