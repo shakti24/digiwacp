@@ -1,7 +1,7 @@
 {
   "name": "digicn-wacp",
   "version": "1.6.1",
-  "description": "DigiCN WACP - WhatsApp control panel: Server (OpenWA), Webhook and Dashboard",
+  "description": "DigiCN WACP - WhatsApp control panel: Server, Webhook and Dashboard",
   "main": "app.js",
   "private": true,
   "engines": {
