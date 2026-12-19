@@ -303,8 +303,8 @@ function hostingerDiagnostics() {
     } catch { /* nothing listening - good */ }
 
     fs.mkdirSync(c.workdir, { recursive: true });
-    const args = [...c.cmdArgs, '--config', CONFIG_FILE];
-    // const args = [...c.cmdArgs, '--config', CONFIG_FILE, '--use-chrome'];
+    // const args = [...c.cmdArgs, '--config', CONFIG_FILE];
+    const args = [...c.cmdArgs, '--config', CONFIG_FILE, '--use-chrome'];
     const env = childEnv(c);
     
 pushLog('sys', hostingerDiagnostics());//Testing
