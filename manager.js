@@ -410,27 +410,41 @@ pushLog('sys', hostingerDiagnostics());//Testing
     
 /** Testing End **/
 
-    const thisChild = child;
-    Object.assign(state, { managed: true, pid: child.pid, startedAt: new Date().toISOString(), lastError: null, qr: null, phase: 'starting' });
-    lastRawQr = null;
-    lastErrLines = [];
-    // child.stdout.on('data', makeLineReader('out'));
-    // child.stderr.on('data', makeLineReader('err'));
+const thisChild = child;
+Object.assign(state, { managed: true, pid: child.pid, startedAt: new Date().toISOString(), lastError: null, qr: null, phase: 'starting' });
+lastRawQr = null;
+lastErrLines = [];
+// child.stdout.on('data', makeLineReader('out'));
+// child.stderr.on('data', makeLineReader('err'));
 
-    child.stdout.on('data', (data) => {
-    const msg = data.toString();
-    pushLog('out', msg);
-    lastErrLines.push('[OUT] ' + msg);
+child.stdout.on('data', (data) => {
+  const msg = data.toString();
+  pushLog('out', msg);
+  lastErrLines.push('[OUT] ' + msg);
 });
 
 child.stderr.on('data', (data) => {
     const msg = data.toString();
     pushLog('err', msg);
     lastErrLines.push('[ERR] ' + msg);
+});    
+activity.add('process_start', `Server started (session "${c.sessionId}", pid ${child.pid})`, { by });
+pushLog('sys', `--- starting: ${c.cmd} ${args.join(' ')}   (work folder: ${c.workdir})`);
+child.on('exit', (code, signal) => {
+  pushLog('sys', 'EXIT CODE: ' + code);
+  pushLog('sys', 'EXIT SIGNAL: ' + signal);
+  pushLog('sys', 'CAPTURED OUTPUT: ' + lastErrLines.slice(-30).join('\n'));  
 });
-    
-    activity.add('process_start', `Server started (session "${c.sessionId}", pid ${child.pid})`, { by });
-    pushLog('sys', `--- starting: ${c.cmd} ${args.join(' ')}   (work folder: ${c.workdir})`);
+//Testing End
+
+    // const thisChild = child;
+    // Object.assign(state, { managed: true, pid: child.pid, startedAt: new Date().toISOString(), lastError: null, qr: null, phase: 'starting' });
+    // lastRawQr = null;
+    // lastErrLines = [];
+    // child.stdout.on('data', makeLineReader('out'));
+    // child.stderr.on('data', makeLineReader('err'));
+    // activity.add('process_start', `Server started (session "${c.sessionId}", pid ${child.pid})`, { by });
+    // pushLog('sys', `--- starting: ${c.cmd} ${args.join(' ')}   (work folder: ${c.workdir})`);
 
     // child.on('error', (err) => { state.lastError = err.message; pushLog('sys', 'spawn error: ' + err.message); });
     // child.on('exit', (code, signal) => {
@@ -455,15 +469,6 @@ child.stderr.on('data', (data) => {
     //     maybeAutoRestart();
     //   }
     // });
-
-    child.on('exit', (code, signal) => {
-    pushLog('sys', 'EXIT CODE: ' + code);
-    pushLog('sys', 'EXIT SIGNAL: ' + signal);
-    pushLog('sys', 'CAPTURED OUTPUT: ' + lastErrLines.slice(-30).join('\n'));
-
-    // Keep the rest of your existing exit handler here.
-});
-
     bus.emit('state', snapshot());
     return { ok: true, pid: child.pid };
   }
