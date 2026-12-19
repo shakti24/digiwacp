@@ -263,24 +263,30 @@ module.exports = function create(ctx) {
           cwd: c.workdir, env, windowsHide: true, windowsVerbatimArguments: true, stdio: ['ignore', 'pipe', 'pipe'],
         });
       } else {
-    const serverEnv = {
-    ...env,
-    PATH: [
-        process.env.PATH,
-        path.dirname(process.execPath),
-        path.join(process.env.HOME || '', '.local/bin'),
-        path.join(process.env.HOME || '', 'bin')
-    ].filter(Boolean).join(':')
-};
 
-pushLog('sys', 'Linux PATH: ' + serverEnv.PATH);
 
-child = spawn(c.cmd, args, {
-    cwd: c.workdir,
-    env: serverEnv,
-    detached: true,
-    stdio: ['ignore', 'pipe', 'pipe']
-});
+  const chromeLibs = '/home/u152030782/domains/dgbp.online/hbuilds/current/nodejs/chrome-libs';
+  const serverEnv = {
+      ...env,
+      LD_LIBRARY_PATH: [
+          chromeLibs,
+          env.LD_LIBRARY_PATH || ''
+      ].filter(Boolean).join(':')
+  };
+
+  pushLog('sys', 'Chrome library path: ' + serverEnv.LD_LIBRARY_PATH);
+
+  child = spawn(c.cmd, args, {
+      cwd: c.workdir,
+      env: serverEnv,
+      detached: true,
+      stdio: ['ignore', 'pipe', 'pipe']
+  });
+
+
+
+
+        
         //child = spawn(c.cmd, args, { cwd: c.workdir, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
       }
     } catch (e) {
