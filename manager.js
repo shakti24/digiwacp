@@ -267,6 +267,18 @@ module.exports = function create(ctx) {
       return { ok: false, error: 'Could not start the Server: ' + e.message };
     }
 
+      console.log('Spawn command:', c.cmd);
+      console.log('Spawn args:', args);
+      console.log('Spawn cwd:', c.workdir);
+      console.log('Spawn PID:', child?.pid);
+      console.log('Spawn killed:', child?.killed);
+      console.log('Spawn connected:', child?.connected);
+
+      const env = childEnv(c);
+
+      console.log('PATH:', env.PATH);
+      console.log('NODE_ENV:', env.NODE_ENV);
+
     const thisChild = child;
     Object.assign(state, { managed: true, pid: child.pid, startedAt: new Date().toISOString(), lastError: null, qr: null, phase: 'starting' });
     lastRawQr = null;
