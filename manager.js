@@ -238,33 +238,44 @@ module.exports = function create(ctx) {
 
 
 function nodeDiagnostics() {
+    const path = require('path');
+    const fs = require('fs');
+
     const nodePath = process.execPath;
+    const nodeDir = path.dirname(nodePath);
 
-    const locations = [
+    const checks = [
         nodePath,
-        path.dirname(nodePath) + '/node',
-        path.dirname(nodePath) + '/npm',
-        path.dirname(nodePath) + '/npx',
-        path.dirname(nodePath) + '/node_modules/npm/bin/npx-cli.js',
+        path.join(nodeDir, 'node'),
+        path.join(nodeDir, 'npm'),
+        path.join(nodeDir, 'npx'),
+        path.join(process.cwd(), 'node_modules/.bin/npx'),
+        path.join(process.cwd(), 'node_modules/@open-wa/wa-automate/package.json'),
+        path.join(process.cwd(), 'node_modules/@open-wa/wa-automate/bin'),
     ];
 
-    const logs = [
-        '===== NODE RUNTIME =====',
-        'process.execPath: ' + nodePath,
-        'process.version: ' + process.version,
-        'process.cwd(): ' + process.cwd(),
-        'process.env.PATH: ' + process.env.PATH,
+    let output = [
+        '========== NODE DIAGNOSTICS ==========',
+        'Node executable: ' + nodePath,
+        'Node version: ' + process.version,
+        'Node directory: ' + nodeDir,
+        'Application directory: ' + process.cwd(),
+        'PATH: ' + process.env.PATH,
+        '======================================'
     ];
 
-    for (const p of locations) {
+    for (const p of checks) {
         try {
-            logs.push(`${p} => ${fs.existsSync(p) ? 'EXISTS' : 'MISSING'}`);
-        } catch (e) {
-            logs.push(`${p} => ERROR: ${e.message}`);
+            const stat = fs.statSync(p);
+            output.push(
+                `${p} => EXISTS (${stat.isDirectory() ? 'DIRECTORY' : 'FILE'})`
+            );
+        } catch {
+            output.push(`${p} => MISSING`);
         }
     }
 
-    return logs.join('\n');
+    return output.join('\n');
 }
 function diagnoseExecutables() {
   const { execFileSync } = require('child_process');
@@ -338,6 +349,7 @@ function diagnoseExecutables() {
 
     const envA = childEnv(c);//Test
     pushLog('sys', diagnoseExecutables());
+    pushLog('sys', nodeDiagnostics());
 
     
     try {
