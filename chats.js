@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const EventEmitter = require('events');
 const config = require('./config');
+const flags = require('./appconfig');
 
 module.exports = function create(ctx) {
   const DIR = ctx.dir;
@@ -25,7 +26,7 @@ module.exports = function create(ctx) {
   try { const j = JSON.parse(fs.readFileSync(FILE, 'utf8')); if (Array.isArray(j)) items = j; } catch { /* first run */ }
 
   let timer = null;
-  function save() { clearTimeout(timer); timer = setTimeout(flush, 150); }
+  function save() { clearTimeout(timer); timer = setTimeout(flush, flags.RESOURCE_SAVER ? flags.SAVE_DEBOUNCE_MS : 150); } // fewer rewrites of the whole file when messages arrive in bursts
   function flush() {
     clearTimeout(timer);
     fs.mkdirSync(DIR, { recursive: true });
@@ -134,6 +135,28 @@ module.exports = function create(ctx) {
     return true;
   }
 
+  /**
+   * The other side deleted a message ("delete for everyone"). mode 'mark' keeps it and flags it (red alert in the page),
+   * mode 'delete' removes it from the chat. Chosen in appconfig.js (DELETED_MESSAGE_MODE). Returns true when we had it.
+   */
+  function markDeleted(messageId, mode, ts) {
+    const rec = find(messageId);
+    if (!rec) return false;
+    if (mode === 'mark') {
+      if (rec.deleted) return true;
+      rec.deleted = true;
+      rec.deletedAt = stamp(ts);
+      rec.timeline.push({ ts: rec.deletedAt, kind: 'webhook', text: 'message.deleted: the message was deleted on WhatsApp' });
+      save();
+      bus.emit('revoked', { chatId: rec.chatId, id: rec.id });
+    } else {
+      items = items.filter((m) => m !== rec);
+      flush();
+      bus.emit('revoked', { chatId: rec.chatId, id: null });
+    }
+    return true;
+  }
+
   const list = () => items;
   const forChat = (chatId, limit = 400) => items.filter((m) => m.chatId === chatId).slice(-limit);
   function clear() { items = []; flush(); }
@@ -184,5 +207,5 @@ module.exports = function create(ctx) {
     return before - items.length;
   }
 
-  return { bus, ACK_LABEL, addOutgoing, addIncoming, addPhoneOutgoing, applyAck, setMedia, mediaFiles, getById, list, forChat, clear, clearChat, importMessages, prune, flush };
+  return { bus, ACK_LABEL, addOutgoing, addIncoming, addPhoneOutgoing, applyAck, markDeleted, setMedia, mediaFiles, getById, list, forChat, clear, clearChat, importMessages, prune, flush };
 };

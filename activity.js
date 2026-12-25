@@ -6,14 +6,15 @@
 const path = require('path');
 const config = require('./config');
 const sharedSyslog = require('./syslog');
+const logger = require('./logger');
 const { createLog, newId, daysAgoIso } = require('./jsonlog');
 
 module.exports = function create(ctx) {
-  const syslog = { add: (e) => sharedSyslog.add({ ...e, number: ctx.id }) };
+  const syslog = { add: (e) => sharedSyslog.add({ ...e, number: ctx.id, origin: 'app' }) }; // origin 'app' = shown in the App-log colour
   const log = createLog(path.join(ctx.dir, 'activity.jsonl'));
 
   const SESSION = new Set(['qr_required', 'login_success', 'session_restored', 'session_expired', 'session_lost', 'session_reset', 'session_event']);
-  const SERVER = new Set(['process_start', 'process_stop', 'process_exit', 'process_crashed', 'auto_restart', 'panel_start']);
+  const SERVER = new Set(['session_files', 'session_not_saved', 'server_port_changed', 'process_start', 'process_stop', 'process_exit', 'process_crashed', 'auto_restart', 'panel_start']);
   const NO_MIRROR = new Set(['send', 'message_in']); // these get richer System log entries elsewhere
 
   function sourceOf(type) {
@@ -25,8 +26,9 @@ module.exports = function create(ctx) {
   }
 
   function add(type, message, extra = {}) {
-    const entry = log.append({ id: newId(), ts: new Date().toISOString(), level: 'info', type, message, ...extra });
-    if (!NO_MIRROR.has(type)) syslog.add({ source: sourceOf(type), type, level: entry.level, message });
+    const loc = extra.loc || logger.callerLocation(); // who called activity.add (admin only: stripped from client responses)
+    const entry = log.append({ id: newId(), ts: new Date().toISOString(), level: 'info', type, message, ...extra, ...(loc ? { loc } : {}) });
+    if (!NO_MIRROR.has(type)) syslog.add({ source: sourceOf(type), type, level: entry.level, message, loc });
     return entry;
   }
 
@@ -39,5 +41,5 @@ module.exports = function create(ctx) {
   }
   function prune() { return log.prune(daysAgoIso(config.num('ACTIVITY_RETENTION_DAYS') || 30)); }
 
-  return { add, list, clear, prune, onEntry: log.onEntry };
+  return { file: path.join(ctx.dir, 'activity.jsonl'), add, list, clear, prune, onEntry: log.onEntry };
 };

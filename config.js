@@ -20,6 +20,7 @@ const ENV_EXAMPLE = path.join(ROOT, '.env.example');
 const CONFIG_FILE = path.join(ROOT, 'config.json');
 const REAL_ENV = { ...process.env }; // snapshot before .env is read
 const PLACEHOLDERS = new Set(['', 'your-api-key-here', 'change-me-to-a-long-random-key', 'change-me', 'changeme', 'your-secret-here']);
+const flags = require('./appconfig');
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1']);
 
 // ------------------------------------------------------------- validators ----
@@ -58,7 +59,7 @@ const FIELDS = [
   { key: 'OPENWA_URL', json: 'server.url', group: 'server', label: 'Server address', type: 'text', def: 'http://127.0.0.1:8080', apply: ['server'], validate: httpUrl,
     help: 'Where the Server listens. The port in this address is the port it starts on.' },
   { key: 'OPENWA_BIND_HOST', json: 'server.bindHost', group: 'server', label: 'Listen on', type: 'text', def: '127.0.0.1', apply: ['server'], validate: host,
-    help: '127.0.0.1 = reachable from this computer only (recommended).' },
+    help: '127.0.0.1 = reachable from this computer only (recommended). If the machine refuses an address or port, a working one is found automatically (appconfig.js).' },
   { key: 'OPENWA_AUTOSTART', json: 'server.autoStart', group: 'server', label: 'Start Server automatically', type: 'bool', def: 'true', apply: ['live'],
     help: 'Start the Server whenever the Dashboard starts (start.bat starts everything).' },
   { key: 'AUTO_RESTART', json: 'server.autoRestart', group: 'server', label: 'Restart Server if it crashes', type: 'bool', def: 'true', apply: ['live'],
@@ -79,15 +80,18 @@ const FIELDS = [
     help: 'Comma-separated. ack.changed gives the delivered/read ticks. Add message.any to also show messages you send from your phone. Use "all" for everything.' },
   { key: 'WEBHOOK_HOST', json: 'webhook.host', group: 'webhook', label: 'Listen on', type: 'text', def: '127.0.0.1', apply: ['webhook', 'server'], validate: host,
     help: '127.0.0.1 is right when the Server runs on this same computer.' },
-  { key: 'WEBHOOK_PORT', json: 'webhook.port', group: 'webhook', label: 'Port', type: 'number', def: '3001', apply: ['webhook', 'server'], validate: port,
+  { key: 'WEBHOOK_PORT', json: 'webhook.port', group: 'webhook', label: 'Port', type: 'number', def: '2786', apply: ['webhook', 'server'], validate: port,
     help: 'Webhook address becomes http://host:port/webhook' },
 
   // ---- Dashboard
   { key: 'PANEL_HOST', json: 'dashboard.host', group: 'dashboard', label: 'Listen on', type: 'text', def: '127.0.0.1', apply: ['dashboard'], validate: host,
-    help: '127.0.0.1 = this computer only. Use 0.0.0.0 to open it from your phone on the same Wi-Fi (a password is then required).' },
-  { key: 'PANEL_PORT', json: 'dashboard.port', group: 'dashboard', label: 'Port', type: 'number', def: '3000', apply: ['dashboard'], validate: port },
+    help: '127.0.0.1 = this computer only. 0.0.0.0 (or "auto") = reachable from other devices, a password is then required. If a server rejects 0.0.0.0, the alternatives (:: / default / 127.0.0.1) are tried automatically.' },
+  { key: 'PANEL_PORT', json: 'dashboard.port', group: 'dashboard', label: 'Port', type: 'number', def: '2785', apply: ['dashboard'], validate: port,
+    help: 'Preferred port. If the server does not allow it (busy / reserved), the next free one is used and shown on the Dashboard. A PORT value from a hosting platform always wins.' },
   { key: 'PANEL_USER', json: 'dashboard.user', group: 'dashboard', label: 'Login name', type: 'text', def: 'admin', apply: ['live'],
     validate: rx(/^[\w.@-]{1,40}$/, 'Letters, digits and . _ @ - only.') },
+    { key: 'PANEL_SECRET', group: 'dashboard', label: 'Login Secret', type: 'secret', clearable: true, apply: ['live'], validate: secret(4),
+    help: 'Optional on this computer. Takes effect immediately - your browser will sign in again. Stored in .env.' },
   { key: 'PANEL_PASSWORD', group: 'dashboard', label: 'Login password', type: 'secret', clearable: true, apply: ['live'], validate: secret(6),
     help: 'Optional on this computer. Takes effect immediately - your browser will sign in again. Stored in .env.' },
 
@@ -206,6 +210,15 @@ const reload = () => load({ force: true });
 
 // ----------------------------------------------------------------- access ----
 function get(key) {
+  // hand-edited port overrides in appconfig.js (0 = off): they win over Settings / config.json
+  if (key === 'PANEL_PORT' && flags.PANEL_PORT > 0) return String(flags.PANEL_PORT);
+  if (key === 'WEBHOOK_PORT' && flags.WEBHOOK_PORT > 0) return String(flags.WEBHOOK_PORT);
+  if (key === 'OPENWA_URL' && flags.OPENWA_PORT > 0) {
+    try { const u = new URL(getRaw('OPENWA_URL')); u.port = String(flags.OPENWA_PORT); return u.toString().replace(/\/+$/, ''); } catch { /* use the stored value */ }
+  }
+  return getRaw(key);
+}
+function getRaw(key) {
   const f = FIELD_MAP.get(key);
   if (!f) return String(process.env[key] === undefined ? '' : process.env[key]).trim();
   if (f.type === 'secret') return String(process.env[key] === undefined ? '' : process.env[key]).trim();
@@ -230,10 +243,7 @@ function openwaPort() {
 }
 /** Address the Server (OpenWA) should POST webhook events to. */
 function webhookTargetUrl() {
-  let h = get('WEBHOOK_HOST');
-  if (['0.0.0.0', '::', '*'].includes(h)) h = '127.0.0.1';
-  if (h.includes(':')) h = `[${h}]`;
-  return `http://${h}:${num('WEBHOOK_PORT')}/webhook`;
+  return `http://${require('./netutil').connectHost(get('WEBHOOK_HOST'))}:${num('WEBHOOK_PORT')}/webhook`;
 }
 
 const isRequired = (f) => (typeof f.requiredIf === 'function' ? !!f.requiredIf() : !!f.required);

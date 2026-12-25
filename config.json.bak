@@ -24,8 +24,8 @@
     "defaultCountryCode": "91"
   },
   "logs": {
-    "retentionDays": 7,
-    "activityRetentionDays": 30,
+    "retentionDays": 5,
+    "activityRetentionDays": 10,
     "chatHistoryDays": 0,
     "apiBodies": true
   },

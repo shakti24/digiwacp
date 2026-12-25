@@ -10,6 +10,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const config = require('./config');
+const flags = require('./appconfig');
+const phone = require('./phone');
+const logger = require('./logger');
 const { build, SESSIONS } = require('./number');
 
 const DATA = path.join(__dirname, 'data');
@@ -34,6 +37,16 @@ function save() {
   fs.renameSync(tmp, FILE);
 }
 
+/** several quick changes (e.g. a key's "last used" stamp on every API call) become one disk write a few seconds later */
+let saveTimer = null;
+function saveSoon(ms = 5000) {
+  if (!flags.RESOURCE_SAVER) return save();
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => { saveTimer = null; try { save(); } catch (e) { console.error('Could not save data/platform.json: ' + e.message); } }, ms);
+  if (saveTimer.unref) saveTimer.unref();
+}
+process.on('exit', () => { if (saveTimer) { try { save(); } catch { /* ignore */ } } });
+
 function migrate() {
   const dest = path.join(SESSIONS, 'main');
   fs.mkdirSync(dest, { recursive: true });
@@ -46,22 +59,27 @@ function migrate() {
 }
 
 function load() {
+  logger.milestone('platform', 'load.begin', 'reading data/platform.json');
   try { const j = JSON.parse(fs.readFileSync(FILE, 'utf8')); if (j && Array.isArray(j.numbers)) db = j; } catch { /* first run */ }
   let moved = [];
   if (!db) {
     db = { version: 1, businesses: [{ id: 'default', name: 'Default business' }], numbers: [{ id: 'main', businessId: 'default', label: 'Main number' }] };
     save();
   }
+  logger.milestone('platform', 'db.ready', `${db.numbers.length} number(s), ${db.businesses.length} business(es)`);
   for (const rec of db.numbers) { if (!rec.apiKeys) rec.apiKeys = []; if (!rec.outbound) rec.outbound = []; if (rec.licenseKey === undefined) rec.licenseKey = ''; if (rec.clientAccess === undefined) rec.clientAccess = null; }
   moved = migrate();
+  logger.milestone('platform', 'migrate.done', moved.length ? 'moved ' + moved.join(', ') : 'nothing to move');
   for (const rec of db.numbers) if (!live.has(rec.id)) live.set(rec.id, build(rec));
   reindexKeys();
+  logger.milestone('platform', 'numbers.built', `${live.size} number(s) running as bundles`);
+  logger.milestone('platform', 'keys.indexed', `${keyIndex.size} API key(s)`);
   return { moved };
 }
 
 const get = (id) => live.get(id || 'main') || null;
 const all = () => db.numbers.map((r) => live.get(r.id)).filter(Boolean);
-const describe = (n) => ({ id: n.id, label: n.label, businessId: n.businessId, isMain: n.isMain, phase: n.manager.snapshot().phase, port: n.port, webhookPort: n.webhookPort });
+const describe = (n) => { const d = n.dedicatedNumber(); return { id: n.id, label: n.label, businessId: n.businessId, isMain: n.isMain, phase: n.manager.snapshot().phase, port: n.port, webhookPort: n.webhookPort, dedicatedNumber: d, accessType: d ? 'dedicated' : 'any', linkedNumber: n.manager.snapshot().linkedNumber || null }; };
 const list = () => all().map(describe);
 const businesses = () => db.businesses.map((b) => ({ ...b, numbers: db.numbers.filter((n) => n.businessId === b.id).map((n) => n.id) }));
 
@@ -73,17 +91,43 @@ function nextPort(key, base) {
 }
 
 /** register a new number (it starts stopped; the user starts it and scans its QR code) */
-function add({ id, label, businessId = 'default' }) {
+/** '' = any number; otherwise the digits incl. country code. Uses the Settings phone rules, but also accepts +<country code>... */
+function parseDedicated(input) {
+  const raw = String(input === undefined || input === null ? '' : input).trim();
+  if (!raw) return { ok: true, number: '' };
+  const r = phone.normalizeNumber(raw);
+  if (r.ok) return { ok: true, number: r.number };
+  const d = raw.replace(/\D/g, '');
+  if (/^(\+|00)/.test(raw) && d.length >= 8 && d.length <= 15) return { ok: true, number: d.replace(/^00/, '') };
+  return { ok: false, error: 'WhatsApp number: ' + r.error };
+}
+
+function setDedicated(id, input) {
+  const rec = db.numbers.find((r) => r.id === id);
+  if (!rec) return { ok: false, error: 'Unknown number.' };
+  const p = parseDedicated(input);
+  if (!p.ok) return p;
+  rec.dedicatedNumber = p.number;
+  save();
+  const n = get(id);
+  if (n) { n.manager.checkDedicatedNumber && n.manager.checkDedicatedNumber(); }
+  return { ok: true, dedicatedNumber: p.number, accessType: p.number ? 'dedicated' : 'any' };
+}
+
+function add({ id, label, businessId = 'default', dedicatedNumber = '' }) {
+  const ded = parseDedicated(dedicatedNumber);
+  if (!ded.ok) return ded;
   id = String(id || '').trim().toLowerCase();
   label = String(label || '').trim().slice(0, 60) || id;
   if (!ID_RE.test(id)) return { ok: false, error: 'Number id: 1-24 letters (a-z), digits or "-", starting with a letter or digit.' };
   if (db.numbers.some((n) => n.id === id) || fs.existsSync(path.join(SESSIONS, id))) return { ok: false, error: `A number with id "${id}" already exists.` };
   if (!db.businesses.some((b) => b.id === businessId)) return { ok: false, error: 'Unknown business.' };
   const main = get('main');
-  const rec = { id, businessId, label, port: nextPort('port', Math.max(main.port, ...db.numbers.map((n) => n.port || 0))), webhookPort: nextPort('webhookPort', Math.max(main.webhookPort, ...db.numbers.map((n) => n.webhookPort || 0))), apiKeys: [], outbound: [], licenseKey: '', clientAccess: null };
+  const rec = { id, businessId, label, port: nextPort('port', Math.max(main.port, ...db.numbers.map((n) => n.port || 0))), webhookPort: nextPort('webhookPort', Math.max(main.webhookPort, ...db.numbers.map((n) => n.webhookPort || 0))), apiKeys: [], outbound: [], licenseKey: '', clientAccess: null, dedicatedNumber: ded.number };
   db.numbers.push(rec);
   save();
   live.set(id, build(rec));
+  logger.milestone('platform', 'number.added', `"${id}" on ports ${rec.port}/${rec.webhookPort}`, 'info');
   return { ok: true, number: describe(live.get(id)) };
 }
 
@@ -150,7 +194,7 @@ function findByApiKey(raw) {
   const key = rec && rec.apiKeys.find((k) => k.id === hit.keyId);
   if (!rec || !key) return null;
   key.lastUsedAt = new Date().toISOString();
-  save();
+  saveSoon(); // not a full rewrite of platform.json on every single API call
   return { number: get(hit.numberId), keyId: key.id, keyLabel: key.label };
 }
 
@@ -194,7 +238,7 @@ function outboundNote(numberId, hookId, status) {
   if (!hook) return;
   hook.lastStatus = status;
   hook.lastAt = new Date().toISOString();
-  save();
+  saveSoon();
 }
 
 // ----------------------------------------------------------------- licence ----
@@ -225,9 +269,15 @@ function licenseSet(numberId, key) {
 // hash both sides to a fixed length first, so a length mismatch can't be timed either
 const safeEqualStr = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest());
 
+/** may this client start/stop/restart their own WhatsApp connection? (appconfig.js master switch + the admin's per-number tick) */
+function serverControlAllowed(access) {
+  if (!flags.CLIENT_SERVER_CONTROL_ALLOWED || !access) return false;
+  return access.allowServerControl === undefined || access.allowServerControl === null ? !!flags.CLIENT_SERVER_CONTROL_DEFAULT : !!access.allowServerControl;
+}
+
 function clientAccessGet(numberId) {
   const rec = db.numbers.find((r) => r.id === numberId);
-  return rec ? rec.clientAccess : null;
+  return rec && rec.clientAccess ? { ...rec.clientAccess, allowServerControl: serverControlAllowed(rec.clientAccess), serverControlMaster: !!flags.CLIENT_SERVER_CONTROL_ALLOWED } : null;
 }
 
 function clientAccessGenerate(numberId) {
@@ -238,9 +288,9 @@ function clientAccessGenerate(numberId) {
     key: 'client_' + crypto.randomBytes(24).toString('hex'),
     appLog: prev ? prev.appLog : true,
     systemLog: prev ? prev.systemLog : true,
-    // off by default: unlike the two log flags this lets a client stop/restart the WhatsApp
-    // session itself, so an admin has to opt a number into it on purpose
-    allowServerControl: prev ? prev.allowServerControl : false,
+    // on by default (appconfig.js CLIENT_SERVER_CONTROL_DEFAULT): the client can start/stop their own
+    // WhatsApp connection; the admin can untick it per number, or switch it off for everyone in appconfig.js
+    allowServerControl: prev && prev.allowServerControl !== undefined ? prev.allowServerControl : !!flags.CLIENT_SERVER_CONTROL_DEFAULT,
     createdAt: new Date().toISOString(),
   };
   save();
@@ -262,20 +312,20 @@ function clientAccessSetFlags(numberId, { appLog, systemLog, allowServerControl 
   if (systemLog !== undefined) rec.clientAccess.systemLog = !!systemLog;
   if (allowServerControl !== undefined) rec.clientAccess.allowServerControl = !!allowServerControl;
   save();
-  return { ok: true, access: rec.clientAccess };
+  return { ok: true, access: clientAccessGet(numberId) };
 }
 
 /** look up which number a raw client key belongs to; null when unknown/revoked */
 function findByClientKey(raw) {
   if (!raw) return null;
   const rec = db.numbers.find((r) => r.clientAccess && r.clientAccess.key && safeEqualStr(r.clientAccess.key, raw));
-  return rec ? { number: get(rec.id), access: rec.clientAccess } : null;
+  return rec ? { number: get(rec.id), access: { ...rec.clientAccess, allowServerControl: serverControlAllowed(rec.clientAccess) } } : null;
 }
 
 module.exports = {
-  load, get, all, list, businesses, add, remove, rename, ID_RE,
+  load, get, all, list, businesses, add, remove, rename, setDedicated, parseDedicated, ID_RE,
   apiKeyAdd, apiKeyList, apiKeyRevoke, findByApiKey,
   outboundAdd, outboundList, outboundRemove, outboundNote, OUTBOUND_EVENTS,
   licenseInfo, licenseSet,
-  clientAccessGet, clientAccessGenerate, clientAccessRevoke, clientAccessSetFlags, findByClientKey,
+  serverControlAllowed, clientAccessGet, clientAccessGenerate, clientAccessRevoke, clientAccessSetFlags, findByClientKey,
 };

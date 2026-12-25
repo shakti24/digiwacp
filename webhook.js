@@ -20,8 +20,11 @@ const path = require('path');
 const EventEmitter = require('events');
 
 const config = require('./config');
+const flags = require('./appconfig');
 const { createLog, newId, daysAgoIso } = require('./jsonlog');
 const sharedSyslog = require('./syslog');
+const logger = require('./logger');
+const netutil = require('./netutil');
 
 config.load();
 
@@ -149,6 +152,21 @@ module.exports = function create(ctx) {
   }
 
   // ------------------------------------------------------------ side effects ----
+  /** A message was deleted on WhatsApp. The payload shape differs between versions, so every likely id field is tried. */
+  function handleDeleted(p, record) {
+    const m = (p && p.message) || {};
+    const cands = [idOf(m.id), idOf(m.protocolMessageKey), idOf(m.revokedMessageId), idOf(p.id), idOf(p.messageId), idOf(p.key)]
+      .concat(Array.isArray(p.messageIds) ? p.messageIds.map(idOf) : [], Array.isArray(p.ids) ? p.ids.map(idOf) : []).filter(Boolean);
+    const mode = flags.DELETED_MESSAGE_MODE === 'mark' ? 'mark' : 'delete';
+    let hit = false;
+    for (const id of cands) { if (chats.markDeleted(id, mode, record.ts)) { hit = true; break; } }
+    if (hit) {
+      if (mode === 'delete') ctx.media.prune(chats.mediaFiles());
+      activity.add('message_deleted', mode === 'mark' ? 'A message was deleted on WhatsApp - marked as deleted' : 'A message was deleted on WhatsApp - removed from the chat', { level: 'warn' });
+    }
+    return hit;
+  }
+
   function handleEvent(body, record) {
     const { event } = body;
     const p = body.payload || {};
@@ -156,6 +174,7 @@ module.exports = function create(ctx) {
     if (event === 'message.received' || event === 'message.any') {
       const m = p.message;
       if (!m) return;
+      if (m.type === 'revoked' || m.subtype === 'revoked' || m.type === 'protocol' && m.subtype === 'revoke') { record.matched = handleDeleted(p, record); return; } // some versions report a delete as a special message
       const mid = idOf(m.id);
       // for pictures/files `body` is not text (a base64 preview, or empty): the user's words are in `caption`
       const isMedia = !!m.type && m.type !== 'chat';
@@ -180,6 +199,8 @@ module.exports = function create(ctx) {
     } else if (event === 'ack.changed') {
       const { id, ack } = ackParts(p);
       if (id && Number.isFinite(ack)) record.matched = chats.applyAck(id, ack, record.ts);
+    } else if (event === 'message.deleted') {
+      record.matched = handleDeleted(p, record);
     } else if (event === 'session.logout') {
       activity.add('session_event', 'Server reported: ' + summarize(event, p), { level: 'warn' });
     } else if (event === 'session.state.changed') {
@@ -245,6 +266,7 @@ module.exports = function create(ctx) {
       } catch (err) {
         counters.errors++;
         lastError = err.message;
+        syslog.add({ source: 'webhook', type: 'handler_error', level: 'error', message: `Could not store ${body.event} event: ${err.message}`, loc: logger.errorLocation(err), data: { stack: String(err.stack || '').split('\n').slice(0, 8) } });
         res.writeHead(500); res.end('Could not store event');
         return bus.emit('status', status());
       }
@@ -255,7 +277,7 @@ module.exports = function create(ctx) {
   }
 
   function status() {
-    const h = config.get('WEBHOOK_HOST');
+    const h = ctx.net.webhook ? ctx.net.webhook.host : config.get('WEBHOOK_HOST'); // what we really bound to (see start())
     const p = ctx.webhookPort;
     const evs = config.get('WEBHOOK_EVENTS');
     return {
@@ -263,7 +285,9 @@ module.exports = function create(ctx) {
       running: !!server,
       host: h,
       port: p,
-      listenUrl: `http://${h.includes(':') ? `[${h}]` : h}:${p}${PATH}`,
+      definedPort: ctx.configuredWebhookPort,
+      portChanged: !!ctx.net.webhook && ctx.net.webhook.port !== ctx.configuredWebhookPort,
+      listenUrl: `http://${netutil.displayHost(h)}:${p}${PATH}`,
       targetUrl: ctx.webhookTargetUrl(),
       secretSet: !config.isPlaceholder(ctx.secret) && ctx.secret.length >= 8,
       events: evs,
@@ -273,32 +297,40 @@ module.exports = function create(ctx) {
     };
   }
 
-  function start(by = 'system') {
-    return new Promise((resolve) => {
-      if (server) return resolve({ ok: false, error: 'Webhook is already running.' });
-      if (!config.bool('WEBHOOK_ENABLED')) { lastError = null; bus.emit('status', status()); return resolve({ ok: false, error: 'Webhook is turned off in Settings.' }); }
-      const s = status();
-      if (!s.secretSet) { lastError = 'Webhook secret is not set (Settings → Webhook).'; bus.emit('status', status()); return resolve({ ok: false, error: lastError }); }
+  async function start(by = 'system') {
+    if (server) return { ok: false, error: 'Webhook is already running.' };
+    if (!config.bool('WEBHOOK_ENABLED')) { lastError = null; bus.emit('status', status()); return { ok: false, error: 'Webhook is turned off in Settings.' }; }
+    if (!(!config.isPlaceholder(ctx.secret) && ctx.secret.length >= 8)) { lastError = 'Webhook secret is not set (Settings → Webhook).'; bus.emit('status', status()); return { ok: false, error: lastError }; }
 
-      const srv = http.createServer(onRequest);
-      srv.requestTimeout = 30000;
-      srv.once('error', (err) => {
-        lastError = err.code === 'EADDRINUSE' ? `Port ${s.port} is already in use. Change the Webhook port in Settings.` : err.message;
-        server = null;
-        activity.add('webhook_error', `Webhook could not start: ${lastError}`, { level: 'error' });
-        bus.emit('status', status());
-        resolve({ ok: false, error: lastError });
-      });
-      srv.listen(s.port, s.host, () => {
-        server = srv;
-        startedAt = new Date().toISOString();
-        lastError = null;
-        srv.on('error', (err) => { lastError = err.message; bus.emit('status', status()); });
-        activity.add('webhook_start', `Webhook listening on ${s.listenUrl}`, { by, level: 'success' });
-        bus.emit('status', status());
-        resolve({ ok: true });
-      });
+    const srv = http.createServer(onRequest);
+    srv.requestTimeout = 30000;
+    const before = ctx.webhookTargetUrl();
+    // defined address + port first; if the machine refuses them (busy, reserved, no 0.0.0.0) the next workable ones are used
+    const r = await netutil.listenWithFallback(srv, { host: config.get('WEBHOOK_HOST'), port: ctx.configuredWebhookPort });
+    if (!r.ok) {
+      lastError = r.error + ' Change the Webhook port in Settings.';
+      activity.add('webhook_error', `Webhook could not start: ${lastError}`, { level: 'error' });
+      syslog.add({ source: 'webhook', type: 'bind_failed', level: 'error', message: lastError, data: { attempts: r.attempts.slice(0, 30) } });
+      bus.emit('status', status());
+      return { ok: false, error: lastError };
+    }
+    ctx.net.webhook = { host: r.host, port: r.port };
+    server = srv;
+    startedAt = new Date().toISOString();
+    lastError = null;
+    srv.on('error', (err) => {
+      lastError = err.message;
+      syslog.add({ source: 'webhook', type: 'listener_error', level: 'error', message: 'Webhook listener error: ' + err.message, loc: logger.errorLocation(err) });
+      bus.emit('status', status());
     });
+    const s = status();
+    if (r.fellBack) activity.add('webhook_port_changed', `Webhook uses ${r.host}:${r.port} instead of the defined ${config.get('WEBHOOK_HOST')}:${ctx.configuredWebhookPort}`, { by, level: 'warn' });
+    activity.add('webhook_start', `Webhook listening on ${s.listenUrl}`, { by, level: 'success' });
+    if (before !== ctx.webhookTargetUrl() && ctx.manager && ctx.manager.snapshot().managed) {
+      activity.add('webhook_port_changed', 'The Webhook address changed while the Server is running: restart the Server so it sends events to the new address.', { by, level: 'warn' });
+    }
+    bus.emit('status', status());
+    return { ok: true };
   }
 
   function stop(by = 'system') {
@@ -307,6 +339,7 @@ module.exports = function create(ctx) {
       const srv = server;
       server = null;
       startedAt = null;
+      ctx.net.webhook = null; // the next start looks for the defined port again
       srv.close(() => resolve({ ok: true }));
       if (srv.closeAllConnections) srv.closeAllConnections();
       activity.add('webhook_stop', 'Webhook stopped', { by });
@@ -320,7 +353,7 @@ module.exports = function create(ctx) {
   async function selfTest() {
     const s = status();
     if (!s.running) return { ok: false, error: 'Webhook is not running.' };
-    const h = ['0.0.0.0', '::'].includes(s.host) ? '127.0.0.1' : s.host.includes(':') ? `[${s.host}]` : s.host;
+    const h = netutil.connectHost(s.host);
     try {
       const res = await fetch(`http://${h}:${s.port}${PATH}`, {
         method: 'POST',
@@ -338,5 +371,5 @@ module.exports = function create(ctx) {
   const clearEvents = () => { events.clear(); seen.clear(); };
   const prune = () => events.prune(daysAgoIso(config.num('LOG_RETENTION_DAYS') || 7));
 
-  return { bus, start, stop, restart, status, selfTest, listEvents, clearEvents, prune };
+  return { bus, start, stop, restart, status, selfTest, listEvents, clearEvents, prune, eventsFile: events.file };
 };
